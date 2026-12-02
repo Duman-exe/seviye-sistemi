@@ -331,13 +331,13 @@ const kartHTML = (i, kilit, mod='') => {
     <div class="k-resim"><div class="k-sembol">${st.ic}</div></div>
     <div class="k-soz">“${esc(s)}”</div>
     <div class="k-alt">${'◆'.repeat(yildiz)} ${nAd}</div><div class="k-foil"></div></div>`; };
-const rankHTML = (r, st='') => `<div class="rank r-${r}" style="${st}"><i class="rk-halka"></i><span>${r}</span></div>`;
+const rankHTML = (r, st='') => `<div class="rank r-${r}" style="${st}"><i class="rk-aura"></i><i class="rk-halka"></i><span>${r}</span></div>`;
 
 const pop = document.getElementById('pop');
 const popAc = html => { pop.innerHTML = html; pop.classList.add('show'); };
 function popKapat(){ pop.classList.remove('show'); pop.innerHTML=''; setTimeout(sira,150); }
 function sira(){
-  if (pop.classList.contains('show') || !kuyruk.length) return;
+  if (pop.classList.contains('show') || !kuyruk.length || document.getElementById('intro')) return;
   const q = kuyruk.shift();
   if (q.tip==='ganimet' && gun().ganimet) return sira();
   ses({lv:'lv',rank:'lv',lig:'lv',ceza:'ceza',ganimet:'sandik'}[q.tip]||'odul');
@@ -369,7 +369,7 @@ function sira(){
     <div>${q.kacan} gün görevler tamamlanmadı. Seri sıfırlandı.</div>
     ${q.hard?`<div class="dim" style="margin:8px 0">HARD MODE: −${q.kayip} EXP.<br>Ceza görevi bitmeden bugünkü görevler kilitli.</div>`:'<div class="dim" style="margin:8px 0">Bugün yeniden başla. Her gün yeni bir şans.</div>'}
     <button class="btn bad full" data-act="kapat">Kabul Et</button></div>`);
-  if (window.FX) FX.kutla(q.tip);
+  if (window.FX) FX.kutla(q.tip, q);
 }
 function sandikSonuc(){
   const r = ganimetAc(); if (!r) return popKapat();
@@ -432,7 +432,7 @@ const app = document.getElementById('app');
 
 function profilKart(){
   const p = Math.min(100, S.exp/gerekli(S.lv)*100), c = SINIF[sinif()];
-  return `<div class="win"><div class="row">${rankHTML(rank(S.lv))}<div class="sp">
+  return `<div class="win pk"><div class="row">${rankHTML(rank(S.lv))}<div class="sp">
     <div class="row"><b style="font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S.ad)}</b><span class="tag" style="color:var(--purple);border-color:var(--purple)">${c.ic} ${c.ad}</span></div>
     <div class="row small dim"><span>LV. <b style="color:#fff;font-size:18px">${S.lv}</b></span><span class="sp"></span><span>${S.exp} / ${gerekli(S.lv)} EXP</span></div>
     <div class="bar" id="xpBar" style="margin-top:4px"><i style="width:${p}%"></i></div>
