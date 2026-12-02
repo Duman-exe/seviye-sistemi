@@ -656,6 +656,7 @@ function ekranAyar(){
     <label class="f">Efektler</label>
     <div class="seg"><button class="${S.efekt!=='az'?'on':''}" data-act="efekt" data-id="tam">✨ Tam</button><button class="${S.efekt==='az'?'on':''}" data-act="efekt" data-id="az">Az (hızlı)</button></div>
     <div class="dim small" style="margin-top:6px">Telefon kasıyorsa "Az" seç: parçacıklar ve açılış animasyonu kapanır.</div></div>
+  ${window.HT ? HT.ayarHTML() : ''}
   <div class="win"><div class="ttl">Programını Düzenle</div><div class="sub">${S.gorevler.length} görev · değişiklik bugünden geçerli</div>
     ${S.gorevler.map(id=>{const q=QL[id];return `<div class="row" style="padding:6px 0;border-bottom:1px dashed #1d3768"><span>${q.ic}</span>
       <span class="sp">${esc(typeof q.ad==='function'?q.ad('…'):q.ad)}</span><span class="tag zor-${q.zor}">${ZOR_AD[q.zor]}</span><button class="mini" data-act="cikar" data-id="${id}">✕</button></div>`}).join('')}
