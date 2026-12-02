@@ -130,7 +130,7 @@ window.DY = (() => {
     metin.textContent = ''; el.classList.add('konus');
     if (typeof ses==='function') ses('tik');
     yaziT = setInterval(() => {
-      i += 1; metin.textContent = tam.slice(0, i);
+      i += 1; metin.textContent = tam.slice(0, i); if (i % 3 === 0 && window.SFX) SFX.cal('blip');
       if (i >= tam.length) bitir();
     }, 26);
   }

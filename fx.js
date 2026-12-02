@@ -94,11 +94,22 @@ window.FX = (() => {
     x.globalAlpha = 1;
   }
 
+  // FPS bekçisi: ilk dakikada cihaz zorlanırsa efektleri kendiliğinden azalt (kullanıcı seçmediyse)
+  const fpsBas = performance.now(); let fpsT = 0, fpsN = 0, fpsDusuk = 0, fpsBitti = false;
+  function fpsOlc(ms){
+    if (fpsBitti || !ms || ms > 500) return;
+    if (performance.now() - fpsBas > 60000 || typeof S==='undefined' || !S || S.efekt) { fpsBitti = !!(S && S.efekt) || performance.now() - fpsBas > 60000; return; }
+    fpsT += ms; fpsN++;
+    if (fpsT >= 1000) { const fps = fpsN*1000/fpsT; fpsT = 0; fpsN = 0; fpsDusuk = fps < 30 ? fpsDusuk+1 : 0;
+      if (fpsDusuk >= 4) { fpsBitti = true; S.efekt = 'az'; S.efektOto = true; kaydet(); sonra();
+        if (typeof toast==='function') toast('Cihaz zorlandı, efektler otomatik azaltıldı (Ayarlar → Efektler)'); } }
+  }
+
   let t0 = 0;
   function dongu(t){
     requestAnimationFrame(dongu);
     if (document.hidden) return;
-    const dt = Math.min(3, (t-t0)/16.7 || 1); t0 = t;
+    const dt = Math.min(3, (t-t0)/16.7 || 1); fpsOlc(t - t0); t0 = t;
     const renk = temaRenk();
     bx.clearRect(0,0,W,H);
     if (!azMi()) {
@@ -190,6 +201,7 @@ window.FX = (() => {
     el.innerHTML = `<canvas></canvas><div class="an-serit"></div><div class="an-kesik"></div>
       <div class="an-yazi" data-t="${baslik}">${baslik}</div><div class="an-alt">${alt}</div>`;
     document.body.appendChild(el);
+    if (window.SFX) { SFX.cal('kesik'); setTimeout(() => SFX.cal('darbe'), 110); }
     const c = el.querySelector('canvas'), x = c.getContext('2d');
     c.width = W*DPR; c.height = H*DPR; x.setTransform(DPR,0,0,DPR,0,0);
     const bas = performance.now(); let son = 0;
@@ -203,7 +215,7 @@ window.FX = (() => {
   }
   function gecis(){
     if (azMi()) return;
-    gecici('gecis', 600);
+    gecici('gecis', 600); if (window.SFX) SFX.cal('whoosh');
   }
   function dokunma(e){
     if (azMi() || document.getElementById('intro')) return;
@@ -261,6 +273,7 @@ window.FX = (() => {
     const sure = azMi() ? 0 : 1000;
     if (!azMi()) { patlama(x, y, ['#ffd25a'], 30, 2); setTimeout(()=>patlama(x, y, ['#ffd25a','#fff'], 40, 4), 500); }
     setTimeout(() => {
+      if (window.SFX) { SFX.cal('darbe'); SFX.cal('parilti'); }
       flas('#fff3c4', .95); patlama(W/2, H*.4, ['#ffd25a','#fff','#9fdcff'], 100, 10); halkalar('#ffd25a', W/2, H*.4, 3);
       sandikMesgul = false; sonuc();
     }, sure);
@@ -368,7 +381,7 @@ window.FX = (() => {
         if (e > 250) hizCiz(x, W, H, cx, cy, 30, tc, Math.min(W,H)*.22*(1-e/1300)+20);
         if (Math.random() < .28 + e/2600) simsek(x, cx, cy, tc);
       } else if (!patladi) {
-        patladi = true; el.classList.add('patla'); halka = 1;
+        patladi = true; el.classList.add('patla'); halka = 1; if (window.SFX) SFX.cal('darbe');
         for (let i=0;i<160;i++) { const a = Math.random()*6.283, v = 4+Math.random()*14; P.push({x:cx, y:cy, vx:Math.cos(a)*v, vy:Math.sin(a)*v, l:0}); }
       }
       if (patladi && e < 2300) hizCiz(x, W, H, cx, cy, Math.round(90*(1-(e-1300)/1000))+10, '#ffffff', Math.min(W,H)*.34);

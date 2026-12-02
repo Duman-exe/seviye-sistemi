@@ -306,7 +306,7 @@ const TITRE = {tik:8, odul:30, lv:[60,40,140], ceza:[220,90,220], sandik:[40,30,
 const gunKalan = () => { const s=new Date(), y=new Date(s.getFullYear(),s.getMonth(),s.getDate()+1), f=Math.max(0,Math.floor((y-s)/1000));
   return [Math.floor(f/3600), Math.floor(f/60)%60, f%60].map(x=>String(x).padStart(2,'0')).join(':'); };
 function ses(tip){
-  if (S && S.titresim!==false && navigator.vibrate) try { navigator.vibrate(TITRE[tip]||10); } catch(e) {}
+  if (S && S.titresim!==false && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate(TITRE[tip]||10); } catch(e) {}
   if (!S || !S.ses) return;
   try {
     AC = AC || new (window.AudioContext||window.webkitAudioContext)();
@@ -615,6 +615,8 @@ function ekranAyar(){
     <div class="dim small" style="margin-top:6px">${S.mod==='hard'?'Hard: günün tüm görevleri şart. Kaçırırsan EXP kaybı + ceza görevi.':'Normal: görevlerin yarısı seriyi korur, ceza yok.'}</div>
     <label class="f">Ses</label>
     <div class="seg"><button class="${S.ses?'on':''}" data-act="ses" data-id="1">Açık</button><button class="${S.ses?'':'on'}" data-act="ses" data-id="0">Kapalı</button></div>
+    <label class="f">Ortam müziği</label>
+    <div class="seg"><button class="${S.muzik?'on':''}" data-act="muzik" data-id="1">Açık</button><button class="${S.muzik?'':'on'}" data-act="muzik" data-id="0">Kapalı</button></div>
     <label class="f">Titreşim</label>
     <div class="seg"><button class="${S.titresim!==false?'on':''}" data-act="titresim" data-id="1">Açık</button><button class="${S.titresim===false?'on':''}" data-act="titresim" data-id="0">Kapalı</button></div>
     <label class="f">Efektler</label>
@@ -776,6 +778,7 @@ app.onclick = e => {
   /* ayarlar */
   else if (a==='mod') { S.mod=id; kaydet(); render(); toast(id==='hard'?'💀 Hard Mode aktif':'Normal mod'); }
   else if (a==='ses') { S.ses = id==='1'; kaydet(); render(); }
+  else if (a==='muzik') { S.muzik = id==='1'; kaydet(); render(); if (window.SFX) SFX.muzik(S.muzik); }
   else if (a==='titresim') { S.titresim = id==='1'; kaydet(); render(); ses('odul'); }
   else if (a==='efekt') { S.efekt = id; kaydet(); render(); toast(id==='az'?'Efektler azaltıldı':'✨ Tüm efektler açık'); }
   else if (a==='avciKarti') avciKarti();

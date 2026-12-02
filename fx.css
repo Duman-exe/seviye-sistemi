@@ -519,3 +519,25 @@ body.az-efekt .kr g,body.az-efekt .kr circle,body.az-efekt .kr path{animation:no
 .ob-yazi{margin-top:4px;font-size:16px;letter-spacing:0;color:#e8f1ff;font-weight:600;overflow:hidden;
   clip-path:inset(0 100% 0 0);animation:obYaz 2.2s .4s steps(40,end) forwards}
 @keyframes obYaz{to{clip-path:inset(0 0 0 0)}}
+
+/* =====================================================================
+   v6 — WebGL NEBULA + TİPOGRAFİ + CİLA
+   ===================================================================== */
+#gl{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto}
+#sahne.gl-aktif .aurora{display:none}
+#sahne.gl-aktif{background:#02040a}
+#sahne.gl-aktif .bg-daire{opacity:.26;mix-blend-mode:screen}
+#sahne.gl-aktif .zemin{opacity:.42}
+/* başlık yazı tipi: Chakra Petch (Türkçe destekli, sci-fi) */
+.ttl,.big,.hud-logo,.rh-ad,.dy-ad,.an-yazi,.an-alt,.i-logo,.i-ust,.i-slogan,.i-pb,.rank,.lvup-yazi,.btn,nav button,
+.saat,.gp-sure b,.gun-sure b,.yeni-kart,.k-ust,.k-alt,.hud-chip,.i-ad{font-family:'Chakra Petch',Rajdhani,'Segoe UI',sans-serif}
+.ttl{font-size:16.5px;letter-spacing:3.5px}
+.big{letter-spacing:1px}
+.an-yazi{letter-spacing:0}
+nav button{font-size:11px}
+/* cam panellerde ince iç kenar parlaması */
+.win{box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 22px color-mix(in srgb,var(--line) 28%,transparent),inset 0 0 34px color-mix(in srgb,var(--line) 10%,transparent),inset 0 1px 0 rgba(255,255,255,.07)}
+/* sayı alanları sabit genişlik */
+.big,.gp-sure b,.gun-sure b,#hud .hud-orta{font-variant-numeric:tabular-nums}
+/* odak halkası (klavye erişimi) */
+button:focus-visible,[data-act]:focus-visible{outline:2px solid var(--tema);outline-offset:2px}
