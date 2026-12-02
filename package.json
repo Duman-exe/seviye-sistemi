@@ -1,12 +1,13 @@
 {
   "name": "seviye-sistemi",
-  "version": "6.0.0",
+  "version": "9.0.0",
   "private": true,
   "description": "Seviye Sistemi — 66 günlük kişisel gelişim RPG'si (PWA)",
   "scripts": {
     "build": "node tools/derle.js",
-    "test": "node tests/e2e.js",
-    "fontlar": "node tools/font-indir.js"
+    "test": "node tests/e2e.js && node tests/bulut.js",
+    "fontlar": "node tools/font-indir.js",
+    "sunucu": "node sunucu/sunucu.js"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",

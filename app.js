@@ -114,6 +114,7 @@ const kd = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,
 const gunEkle = (k,n) => { const d=kd(k); d.setDate(d.getDate()+n); return dk(d); };
 const fark = (a,b) => Math.round((kd(b)-kd(a))/864e5);
 const ayKey = (k=dk()) => k.slice(0,7);
+const haftaKey = (k=dk()) => { const d=kd(k); d.setDate(d.getDate()-(d.getDay()+6)%7); return dk(d); }; // haftanın pazartesisi
 const hash = s => { let h=2166136261; for(const c of s) h=Math.imul(h^c.charCodeAt(0),16777619); return h>>>0; };
 
 /* ---------- DURUM ---------- */
@@ -217,6 +218,8 @@ function xpVer(n, sebep){
   S.exp = Math.max(0, S.exp+n);
   if (n>0) S.toplamExp += n;
   S.sezon[ay] = Math.max(0,(S.sezon[ay]||0)+n);
+  const hk = haftaKey(); S.hexp ||= {}; S.hexp[hk] = Math.max(0,(S.hexp[hk]||0)+n);
+  for (const k of Object.keys(S.hexp)) if (k < gunEkle(hk,-70)) delete S.hexp[k];
   if (sebep) toast((n>0?'+':'')+n+' EXP · '+sebep);
   if (window.FX) FX.exp(n);
   while (S.exp >= gerekli(S.lv)) { S.exp -= gerekli(S.lv); S.lv++; kuyruk.push({tip:'lv',lv:S.lv}); }
@@ -634,6 +637,7 @@ function ekranProfil(){
   <div class="win"><div class="ttl">İstatistik</div><div class="grid2 small">
     <div class="cell">🔥 Seri<br><b style="font-size:22px">${S.seri}</b></div><div class="cell">🏅 En iyi seri<br><b style="font-size:22px">${S.enIyiSeri}</b></div>
     <div class="cell">📅 Geçerli gün<br><b style="font-size:22px">${S.say.gun}</b></div><div class="cell">✅ Görev<br><b style="font-size:22px">${S.say.gorev}</b></div></div></div>
+  ${window.BL ? BL.ligHTML() : ''}
   ${window.IC ? IC.hikayeHTML() : ''}
   <div class="win center"><div class="ttl">Avcı Kartı</div><div class="sub">Profilini resim olarak kaydet ya da arkadaşlarına gönder.</div>
     <button class="btn gold full" data-act="avciKarti">🪪 Avcı kartımı oluştur</button></div>
@@ -663,6 +667,7 @@ function ekranAyar(){
     <div class="dim small" style="margin-top:6px">Telefon kasıyorsa "Az" seç: parçacıklar ve açılış animasyonu kapanır.</div></div>
   ${window.HT ? HT.ayarHTML() : ''}
   ${window.IC ? IC.ozelHTML() : ''}
+  ${window.BL ? BL.ayarHTML() : ''}
   <div class="win"><div class="ttl">Programını Düzenle</div><div class="sub">${S.gorevler.length} görev · değişiklik bugünden geçerli</div>
     ${S.gorevler.map(id=>{const q=QL[id];return `<div class="row" style="padding:6px 0;border-bottom:1px dashed #1d3768"><span>${q.ic}</span>
       <span class="sp">${esc(typeof q.ad==='function'?q.ad('…'):q.ad)}</span><span class="tag zor-${q.zor}">${ZOR_AD[q.zor]}</span><button class="mini" data-act="cikar" data-id="${id}">✕</button></div>`}).join('')}
@@ -690,7 +695,7 @@ function ekranKurulum(){
   if (a===0) g = `${window.DY?`<div class="ob-rehber">${DY.portre('aria')}</div><div class="ob-balon"><b>ARIA</b> · SİSTEM REHBERİ<div class="ob-yazi">Uyan... Seni bekliyordum. Ben ARIA, bu Sistem'in rehberiyim.</div></div>`:''}<div class="ttl"><span class="bang">!</span>Bildirim</div>
     <div class="center" style="font-size:19px">Gizli görevin koşullarını karşıladın.</div>
     <div class="center dim" style="margin:10px 0">Sistem seni 66 gün boyunca güçlendirmek için bir program hazırlayacak.<br>66 gün, yeni bir alışkanlığın otomatiğe bağlanması için gereken ortalama süre.</div>
-    ${ileri(true,'Kabul Et')}`;
+    ${ileri(true,'Kabul Et')}${window.BL && BL.adres() ? '<button class="btn ghost full" style="margin-top:8px" data-act="blKodGir">Başka cihazda başladım, kurtarma kodum var</button>' : ''}`;
   else if (a===1) g = `<div class="ttl">Kimliğin</div><label class="f">Sana nasıl hitap edelim?</label>
     <input id="obAd" maxlength="20" placeholder="Avcı adın" value="${esc(c.ad||'')}">${ileri()}`;
   else if (a===2) g = `<div class="ttl">Hedeflerin</div><div class="sub">En fazla 3 tane seç</div>`+

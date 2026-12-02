@@ -653,3 +653,27 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#7
 
 /* anime başlığı: uzun yazılar dar ekrana sığsın */
 .an-yazi{font-size:min(clamp(52px,16vw,112px),calc(165vw / var(--n,10)))}
+
+/* =====================================================================
+   v9 — bulut ve arkadaş ligi
+   ===================================================================== */
+.bl-kod{display:flex;gap:6px}
+.bl-kod input{flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.bl-kod .mini{height:auto;padding:0 12px}
+.lig{margin-top:10px;padding:10px;border:1px solid #1d3768;border-radius:3px;background:rgba(4,9,24,.5)}
+.lig-ust{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lig-ust b{flex:1;min-width:0;font-family:'Chakra Petch',sans-serif;font-size:17px;color:#fff}
+.lig-kod{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--gold);letter-spacing:2px}
+.lig-sira{list-style:none;margin:8px 0 0;padding:0}
+.lig-sira li{display:flex;align-items:center;gap:8px;padding:7px 6px;border-top:1px solid #12234a}
+.lig-sira li:first-child .ls-no{color:var(--gold);text-shadow:0 0 8px var(--gold)}
+.lig-sira li.ben{background:linear-gradient(90deg,color-mix(in srgb,var(--tema) 22%,transparent),transparent)}
+.lig-sira li.tembel .ls-ad{color:var(--bad);text-shadow:0 0 8px rgba(255,77,106,.7);animation:tembel 1.6s ease-in-out infinite}
+.lig-sira li.tembel small{display:block;font-size:11px;font-weight:700;color:var(--bad)}
+@keyframes tembel{50%{opacity:.6}}
+.ls-no{width:20px;text-align:center;font-family:'Chakra Petch',sans-serif;font-weight:700;color:var(--dim)}
+.rank-mini{--rc:#9aa7bd;display:grid;place-items:center;width:24px;height:26px;flex:none;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:13px;color:#fff;
+  clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:color-mix(in srgb,var(--rc) 55%,#0a1430)}
+.ls-ad{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ls-lv{font-size:13px;color:var(--dim)}
+.ls-exp{font-family:'Chakra Petch',sans-serif;font-variant-numeric:tabular-nums;color:#fff;min-width:56px;text-align:right}
