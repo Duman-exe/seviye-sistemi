@@ -299,6 +299,7 @@ window.FX = (() => {
   let sonAnahtar = '';
   function sonra(){
     document.body.classList.toggle('az-efekt', azMi());
+    const rk = (typeof S!=='undefined' && S) ? rank(S.lv) : ''; document.body.classList.toggle('rank-A', rk==='A'); document.body.classList.toggle('rank-S', rk==='S');
     document.documentElement.style.setProperty('--tema', temaRenk());
     hudGuncelle();
     const k = (typeof ob!=='undefined' && ob) ? 'ob'+ob.adim : sekme+'/'+(arac||'');

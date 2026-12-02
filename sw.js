@@ -1,5 +1,5 @@
 // Service worker: çevrimdışı önbellek + hatırlatıcı (periyodik arka plan kontrolü, bildirime tıklama)
-const C = 'seviye-v10', DURUM = 'seviye-durum';
+const C = 'seviye-v11', DURUM = 'seviye-durum';
 const F = ['./','index.html','style.css','fx.css','saglam.js','app.js','sfx.js','ikon.js','fx.js','karakter.js','sahne-gl.js','hatirlatici.js',
   'icerik.js','bulut.js','fonts/fonts.css','manifest.json','icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => Promise.all(F.map(f => c.add(f).catch(() => {}))))); self.skipWaiting(); });

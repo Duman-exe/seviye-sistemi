@@ -1,6 +1,6 @@
 {
   "name": "seviye-sistemi",
-  "version": "9.0.0",
+  "version": "10.0.0",
   "private": true,
   "description": "Seviye Sistemi — 66 günlük kişisel gelişim RPG'si (PWA)",
   "scripts": {
