@@ -541,3 +541,74 @@ nav button{font-size:11px}
 .big,.gp-sure b,.gun-sure b,#hud .hud-orta{font-variant-numeric:tabular-nums}
 /* odak halkası (klavye erişimi) */
 button:focus-visible,[data-act]:focus-visible{outline:2px solid var(--tema);outline-offset:2px}
+
+/* =====================================================================
+   v7 — yerel <dialog>, sekme geçişi (View Transitions), Durum kahramanı
+   ===================================================================== */
+/* --- açılır pencere: <dialog> --- */
+#pop{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;
+  background:transparent;color:inherit;display:none;align-items:center;justify-content:center;overflow:visible;backdrop-filter:none;-webkit-backdrop-filter:none}
+#pop[open]{display:flex}
+#pop:modal{overscroll-behavior:contain}
+#pop::backdrop{background:rgba(2,4,10,.82);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);overflow:hidden;overscroll-behavior:contain}
+#pop #toast{position:fixed}
+
+/* --- sekme geçişi: içerik kayar, arka plan ve menü sabit kalır --- */
+#app{view-transition-name:sekme;outline:none}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+::view-transition-group(sekme){animation-duration:.42s}
+::view-transition-old(sekme){animation:vtCik .26s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(sekme){animation:vtGir .44s cubic-bezier(.15,.9,.25,1) both}
+html[data-vt=geri]::view-transition-old(sekme){animation-name:vtCikGeri}
+html[data-vt=geri]::view-transition-new(sekme){animation-name:vtGirGeri}
+@keyframes vtCik{to{opacity:0;transform:translateX(-10%) skewX(5deg);filter:blur(5px)}}
+@keyframes vtGir{from{opacity:0;transform:translateX(12%) skewX(-5deg);filter:blur(5px) brightness(1.8)}}
+@keyframes vtCikGeri{to{opacity:0;transform:translateX(10%) skewX(-5deg);filter:blur(5px)}}
+@keyframes vtGirGeri{from{opacity:0;transform:translateX(-12%) skewX(5deg);filter:blur(5px) brightness(1.8)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* --- ölçülülük: parıltı süpürmesi yalnızca kahraman kartta ve bildirimlerde --- */
+.win::after{display:none}
+.durum::after,#pop .win::after{display:block}
+
+/* --- klavye odağı --- */
+[data-act]:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 5px color-mix(in srgb,var(--tema) 60%,transparent)}
+
+/* =====================================================================
+   DURUM KAHRAMANI — Bugün ekranının tek gösterişli öğesi
+   ===================================================================== */
+.durum{--line:color-mix(in srgb,var(--tema) 85%,#fff);text-align:center;padding:18px 16px 16px;
+  background:
+    radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--tema) 26%,transparent),transparent 58%),
+    linear-gradient(90deg,transparent,color-mix(in srgb,var(--line) 90%,#fff),transparent) top/100% 1px no-repeat,
+    linear-gradient(180deg,rgba(10,22,50,.7),rgba(5,11,28,.9))}
+.d-halka{position:relative;width:210px;height:210px;margin:0 auto}
+.d-halka svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.d-tik{fill:none;stroke:color-mix(in srgb,var(--tema) 55%,transparent);stroke-width:1;stroke-dasharray:1.5 6.5;transform-origin:100px 100px;animation:don 40s linear infinite}
+.hs-zemin,.hs{fill:none;stroke-width:9;stroke-linecap:butt}
+.hs-zemin{stroke:#132a55}
+.hs{stroke:var(--c);filter:drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 12px var(--c))}
+.hs.yeni{animation:dilim .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes dilim{0%{stroke-width:2;opacity:0;filter:drop-shadow(0 0 20px #fff)}60%{stroke-width:15;opacity:1}100%{stroke-width:9}}
+.durum.tamam .d-halka{filter:drop-shadow(0 0 18px color-mix(in srgb,var(--ok) 50%,transparent))}
+.d-merkez{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px}
+.d-merkez .rank{width:92px;height:92px;font-size:48px}
+.d-lv{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:14px;letter-spacing:1px;color:#fff;text-shadow:0 0 8px var(--tema)}
+.d-ad{margin:10px 0 0;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:30px;line-height:1.1;letter-spacing:.5px;color:#fff;
+  text-shadow:0 0 16px color-mix(in srgb,var(--tema) 70%,transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-alt{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:6px 0 14px;color:var(--dim);font-size:15px}
+.d-sinif{color:#c3a6ff}
+.d-hard{color:var(--bad);font-weight:700}
+.d-xp{text-align:left}
+.d-xp-yazi{display:flex;justify-content:space-between;margin-top:5px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.d-say{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 0}
+.d-say>div{padding:8px 4px;border:1px solid #1d3768;border-radius:3px;background:rgba(4,9,24,.55)}
+.d-say dt{font-size:12px;color:var(--dim)}
+.d-say dd{margin:2px 0 0;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:16px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d-say dd.ok{color:var(--ok);text-shadow:0 0 8px rgba(56,232,160,.5)}
+.durum .banner{margin-top:12px}
+@media (max-width:360px){.d-say{grid-template-columns:repeat(2,1fr)}.d-halka{width:180px;height:180px}}
+body.az-efekt .d-tik{animation:none}
+
+/* odaklanan/kaydırılan öğe üst çubuk ve yüzen menünün altında kalmasın (WCAG 2.4.11) */
+html{scroll-padding:76px 0 130px}

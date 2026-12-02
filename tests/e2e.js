@@ -58,7 +58,8 @@ const kontrol = (ad, kosul, ek='') => { if (kosul) { gecti++; console.log('  ✓
     }
     if (await p.$('.anime')) { await p.waitForTimeout(400); continue; }
     const t = await p.$('#app [data-act=tamam]'); if (!t) break;
-    await t.scrollIntoViewIfNeeded(); await t.click({ force: true }); await p.waitForTimeout(300);
+    await p.evaluate(() => document.getElementById('dy').classList.remove('acik'));
+    await t.evaluate(e => e.scrollIntoView({ block: 'center' })); await t.click(); await p.waitForTimeout(300);
   }
   kontrol('tüm görevler bitti ve sandık açıldı', sandik);
   kontrol('XP kazanıldı', await p.evaluate(() => S.toplamExp > 0));

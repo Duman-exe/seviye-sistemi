@@ -187,7 +187,7 @@ window.DY = (() => {
       <div class="rh-portre">${portre(kim)}</div>
       <div class="rh-sag"><div class="rh-ad">${k.ad}<span>${k.unvan}</span></div>
         <div class="rh-balon">${esc(doldur(liste[hash(dk()) % liste.length]))}</div>
-        <div class="rh-ipucu">▶ DOKUN · KONUŞ</div></div></div>`;
+        <div class="rh-ipucu">Konuşmak için dokun</div></div></div>`;
   }
 
   // ilk açılış (kurulum): ARIA kendini tanıtır

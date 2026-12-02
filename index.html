@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05070f">
 <title>Seviye Sistemi</title>
+<meta name="description" content="66 günlük kişisel gelişim RPG’si: günlük görevleri tamamla, EXP kazan, seviye ve rütbe atla.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -14,14 +15,14 @@
 </head>
 <body>
 <header id="hud" style="display:none"><div class="hud-logo"><i>◈</i>SİSTEM</div><div class="hud-orta"></div><div class="hud-sag"></div></header>
-<div class="wrap" id="app"></div>
+<main class="wrap" id="app" tabindex="-1"></main>
 <nav id="nav" style="display:none">
   <button data-tab="bugun" class="on"><span>⚔</span>Bugün</button>
   <button data-tab="araclar"><span>⏱</span>Araçlar</button>
   <button data-tab="profil"><span>◈</span>Profil</button>
   <button data-tab="ayar"><span>⚙</span>Ayarlar</button>
 </nav>
-<div id="pop"></div>
+<dialog id="pop" aria-label="Sistem bildirimi"></dialog>
 <div id="toast"></div>
 <script src="saglam.js"></script>
 <script src="app.js"></script>

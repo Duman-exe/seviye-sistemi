@@ -175,7 +175,8 @@ window.FX = (() => {
   requestAnimationFrame(dongu);
 
   /* ---------- tek seferlik DOM efektleri ---------- */
-  function gecici(cls, sure, ust=document.body, html=''){
+  const katmanUst = () => (typeof pop!=='undefined' && pop.open) ? pop : document.body;
+  function gecici(cls, sure, ust=katmanUst(), html=''){
     const d = document.createElement('div'); d.className = cls; d.innerHTML = html;
     ust.appendChild(d); setTimeout(() => d.remove(), sure); return d;
   }
@@ -200,7 +201,7 @@ window.FX = (() => {
     const el = document.createElement('div'); el.className = 'anime'; el.style.setProperty('--ac', renk);
     el.innerHTML = `<canvas></canvas><div class="an-serit"></div><div class="an-kesik"></div>
       <div class="an-yazi" data-t="${baslik}">${baslik}</div><div class="an-alt">${alt}</div>`;
-    document.body.appendChild(el);
+    katmanUst().appendChild(el);
     if (window.SFX) { SFX.cal('kesik'); setTimeout(() => SFX.cal('darbe'), 110); }
     const c = el.querySelector('canvas'), x = c.getContext('2d');
     c.width = W*DPR; c.height = H*DPR; x.setTransform(DPR,0,0,DPR,0,0);
@@ -288,7 +289,7 @@ window.FX = (() => {
     if (!goster) return;
     const r = rank(S.lv), n = Math.min(gunNo(), S.uzunluk), s = new Date();
     hud.querySelector('.hud-sag').innerHTML = `<span class="hud-chip r-${r}"><b>${r}</b>LV.${S.lv}</span><span class="hud-chip">🔥${S.seri}</span>`;
-    hud.querySelector('.hud-orta').textContent = `GÜN ${n} · ${String(s.getHours()).padStart(2,'0')}:${String(s.getMinutes()).padStart(2,'0')}`;
+    hud.querySelector('.hud-orta').textContent = `Gün ${n} / ${S.uzunluk}`;
   }
   setInterval(hudGuncelle, 15000);
 
@@ -300,12 +301,17 @@ window.FX = (() => {
     hudGuncelle();
     const k = (typeof ob!=='undefined' && ob) ? 'ob'+ob.adim : sekme+'/'+(arac||'');
     if (k !== sonAnahtar && !document.getElementById('intro')) {
-      if (sonAnahtar) gecis();
+      const vt = !!document.documentElement.dataset.vt;
+      if (sonAnahtar && !vt) gecis();
       sonAnahtar = k;
-      [...app.children].forEach((c,i) => { c.style.setProperty('--i', i); c.classList.add('in'); });
-      app.querySelectorAll('.opt,.q').forEach((c,i) => { c.style.setProperty('--j', i); c.classList.add('in2'); });
+      if (!vt) {
+        [...app.children].forEach((c,i) => { c.style.setProperty('--i', i); c.classList.add('in'); });
+        app.querySelectorAll('.opt,.q').forEach((c,i) => { c.style.setProperty('--j', i); c.classList.add('in2'); });
+      }
     }
+    for (const el of document.querySelectorAll('#app [data-act]:not(button), #pop [data-act]:not(button)')) { if (!el.hasAttribute('tabindex')) { el.tabIndex = 0; el.setAttribute('role','button'); } }
     if (FX.yeniQ) {
+      const dilim = app.querySelector(`.hs[data-q="${FX.yeniQ}"]`); if (dilim) dilim.classList.add('yeni');
       const r = app.querySelector(`.q[data-q="${FX.yeniQ}"]`); FX.yeniQ = null;
       if (r && !azMi()) { r.classList.add('parla'); gecici('damga', 1100, r, 'CLEAR!');
         const ic = r.querySelector('.ic').getBoundingClientRect(), c = renkCoz(getComputedStyle(r).getPropertyValue('--c').trim());
@@ -333,13 +339,15 @@ window.FX = (() => {
   }
 
   // şimşek: ekran kenarından merkeze kırık ışık çizgisi
-  function simsek(x, cx, cy, renk){
-    const a = Math.random()*6.283, R = Math.hypot(W,H)/2, sx = cx+Math.cos(a)*R, sy = cy+Math.sin(a)*R;
-    const nx = -(cy-sy)/R, ny = (cx-sx)/R;
-    x.save(); x.strokeStyle = '#fff'; x.shadowColor = renk; x.shadowBlur = 16; x.lineWidth = 2.2; x.globalAlpha = .95; x.lineJoin = 'round';
-    x.beginPath(); x.moveTo(sx, sy);
-    for (let i=1;i<=12;i++) { const t = i/12, j = (1-t)*45*(Math.random()-.5)*2; x.lineTo(sx+(cx-sx)*t+nx*j, sy+(cy-sy)*t+ny*j); }
-    x.stroke(); x.restore();
+  // şimşek: yol bir kez üretilir, kısa süre ekranda kalır (saniyede en fazla ~3 çakma — ışığa duyarlılık sınırı)
+  function simsekYap(cx, cy){
+    const a = Math.random()*6.283, R = Math.hypot(W,H)/2, sx = cx+Math.cos(a)*R, sy = cy+Math.sin(a)*R, nx = -(cy-sy)/R, ny = (cx-sx)/R, p = [[sx,sy]];
+    for (let i=1;i<=12;i++) { const t = i/12, j = (1-t)*45*(Math.random()-.5)*2; p.push([sx+(cx-sx)*t+nx*j, sy+(cy-sy)*t+ny*j]); }
+    return p;
+  }
+  function simsekCiz(x, p, renk){
+    x.save(); x.strokeStyle = '#fff'; x.shadowColor = renk; x.shadowBlur = 16; x.lineWidth = 2.2; x.globalAlpha = .85; x.lineJoin = 'round';
+    x.beginPath(); p.forEach(([a,b],i) => i ? x.lineTo(a,b) : x.moveTo(a,b)); x.stroke(); x.restore();
   }
 
   /* ---------- AÇILIŞ SİNEMATİĞİ ---------- */
@@ -368,7 +376,7 @@ window.FX = (() => {
     // tuval: enerji merkezde toplanır → patlar → konsantrasyon çizgileri → yükselen kıvılcımlar
     const c = el.querySelector('.i-cv'), x = c.getContext('2d');
     c.width = W*DPR; c.height = H*DPR; x.setTransform(DPR,0,0,DPR,0,0);
-    const cx = W/2, cy = H/2, P = [], bas = performance.now(); let patladi = false, halka = 0;
+    const cx = W/2, cy = H/2, P = [], bas = performance.now(); let patladi = false, halka = 0, simsekT = -1e9, simsekP = null;
     spriteYap(tc);
     (function ciz(t){
       if (!el.isConnected) return;
@@ -379,7 +387,8 @@ window.FX = (() => {
         for (let i=0;i<7;i++) { const a = Math.random()*6.283, R = Math.hypot(W,H)/2;
           P.push({x:cx+Math.cos(a)*R, y:cy+Math.sin(a)*R, ic:true}); }
         if (e > 250) hizCiz(x, W, H, cx, cy, 30, tc, Math.min(W,H)*.22*(1-e/1300)+20);
-        if (Math.random() < .28 + e/2600) simsek(x, cx, cy, tc);
+        if (e - simsekT > 340) { simsekT = e; simsekP = simsekYap(cx, cy); }
+        if (simsekP && e - simsekT < 110) simsekCiz(x, simsekP, tc);
       } else if (!patladi) {
         patladi = true; el.classList.add('patla'); halka = 1; if (window.SFX) SFX.cal('darbe');
         for (let i=0;i<160;i++) { const a = Math.random()*6.283, v = 4+Math.random()*14; P.push({x:cx, y:cy, vx:Math.cos(a)*v, vy:Math.sin(a)*v, l:0}); }

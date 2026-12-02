@@ -334,8 +334,23 @@ const kartHTML = (i, kilit, mod='') => {
 const rankHTML = (r, st='') => `<div class="rank r-${r}" style="${st}"><i class="rk-aura"></i><i class="rk-halka"></i><span>${r}</span></div>`;
 
 const pop = document.getElementById('pop');
-const popAc = html => { pop.innerHTML = html; pop.classList.add('show'); };
-function popKapat(){ pop.classList.remove('show'); pop.innerHTML=''; setTimeout(sira,150); }
+// Açılır pencere: yerel <dialog> (Esc ve telefonun geri hareketi kapatır, odak yönetimi tarayıcıda)
+function katman(acik){
+  const ust = acik ? pop : document.body;
+  for (const id of ['fx','toast']) { const el = document.getElementById(id); if (el && el.parentNode !== ust) ust.appendChild(el); }
+}
+function popAc(html){
+  katman(false); pop.innerHTML = html; pop.classList.add('show');
+  const t = pop.querySelector('.ttl'); if (t) { t.id = 'popBaslik'; pop.setAttribute('aria-labelledby','popBaslik'); } else pop.removeAttribute('aria-labelledby');
+  if (!pop.open) { try { pop.showModal(); } catch(e) { pop.setAttribute('open',''); } }
+  katman(true);
+}
+function popKapat(){
+  katman(false); pop.classList.remove('show'); pop.innerHTML='';
+  if (pop.open) { try { pop.close(); } catch(e) { pop.removeAttribute('open'); } }
+  katman(false); setTimeout(sira,150);
+}
+pop.addEventListener('close', () => { if (pop.classList.contains('show')) { popKapat(); render(); } });
 function sira(){
   if (pop.classList.contains('show') || !kuyruk.length || document.getElementById('intro')) return;
   const q = kuyruk.shift();
@@ -441,6 +456,32 @@ function profilKart(){
       <span class="sp"></span>${S.mod==='hard'?'<span class="tag" style="color:var(--bad);border-color:var(--bad)">💀 HARD</span>':''}</div>
   </div></div></div>`;
 }
+// Bugün ekranının kahramanı: rütbe amblemi + görev halkası (her görev bir dilim)
+function durumKart(g, ids, bitti, n){
+  const c = SINIF[sinif()], p = Math.min(100, S.exp/gerekli(S.lv)*100), N = Math.max(1, ids.length);
+  const R = 80, C = 2*Math.PI*R, bosluk = N>1 ? 7 : 0, dilim = C/N - bosluk;
+  const daire = (cls, id, renk, i) => `<circle class="${cls}" ${id?`data-q="${id}"`:''} r="${R}" cx="100" cy="100" style="--c:${renk}" stroke-dasharray="${dilim.toFixed(1)} ${(C-dilim).toFixed(1)}" stroke-dashoffset="${(-i*C/N).toFixed(1)}"/>`;
+  const zemin = ids.map((id,i) => daire('hs-zemin', '', '#1d3768', i)).join('');
+  const dolu = ids.map((id,i) => yapildi(g,id) ? daire('hs', id, STAT[QL[id].kat].renk, i) : '').join('');
+  const tamam = bitti === ids.length;
+  return `<section class="win durum ${tamam?'tamam':''}" aria-label="Bugünkü durumun">
+    <div class="d-halka">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="d-tik" r="96" cx="100" cy="100"/><g transform="rotate(-90 100 100)">${zemin}${dolu}</g></svg>
+      <div class="d-merkez">${rankHTML(rank(S.lv))}<div class="d-lv">Seviye ${S.lv}</div></div>
+    </div>
+    <h1 class="d-ad">${esc(S.ad)}</h1>
+    <p class="d-alt"><span class="d-sinif">${c.ic} ${c.ad}</span><span>${Math.min(n,S.uzunluk)}. gün / ${S.uzunluk}</span>${S.mod==='hard'?'<span class="d-hard">💀 Hard</span>':''}</p>
+    <div class="d-xp"><div class="bar" id="xpBar"><i style="width:${p}%"></i></div>
+      <div class="d-xp-yazi"><span>${S.exp} / ${gerekli(S.lv)} EXP</span><span>Sonraki seviyeye ${gerekli(S.lv)-S.exp}</span></div></div>
+    <dl class="d-say">
+      <div><dt>Görev</dt><dd class="${tamam?'ok':''}">${bitti}/${ids.length}</dd></div>
+      <div><dt>${tamam?'Bugün':'Kalan süre'}</dt><dd ${tamam?'class="ok"':'id="gunSure"'}>${tamam?'Bitti':gunKalan()}</dd></div>
+      <div><dt>Seri</dt><dd>🔥 ${S.seri}</dd></div>
+      <div><dt>Dondurucu</dt><dd>❄ ${S.dondurucu}</dd></div>
+    </dl>
+    ${T?`<div class="banner" data-act="aracAc" data-id="${T.tip}"><span>${T.tip==='odak'?'🎯 Odak sayacı':'🧘 Nefes'} sürüyor</span><span class="sp"></span><b id="tBanner">${mmss(kalan(T))}</b></div>`:''}
+  </section>${window.DY ? DY.kart() : ''}`;
+}
 function gorevSatir(id, g, kilit){
   const q = QL[id], h = g.h[id], v = g.y[id]||0, ok = v>=h, renk = STAT[q.kat].renk;
   const fmt = x => q.ondalik ? x.toFixed(1) : x;
@@ -464,17 +505,10 @@ function gorevSatir(id, g, kilit){
 }
 function ekranBugun(){
   const g = gun(), n = gunNo(), ids = Object.keys(g.h), bitti = ids.filter(id=>yapildi(g,id)).length;
-  let h = profilKart() + (window.DY ? DY.kart() : '');
+  let h = durumKart(g, ids, bitti, n);
   if (n > S.uzunluk) h += `<div class="win gold center"><div class="ttl" style="color:var(--gold)">🏁 Program Tamamlandı</div>
     <div>${S.uzunluk} günü bitirdin. Yeni bir döngüye hazır mısın?</div><br>
     <div class="grid2"><button class="btn gold" data-act="uzat">+66 gün uzat</button><button class="btn" data-act="yenitest">Yeni program</button></div></div>`;
-  h += `<div class="win"><div class="row"><div class="sp"><div class="dim tiny" style="letter-spacing:2px">EVRE: ${evre(Math.min(n,S.uzunluk)).toUpperCase()}</div>
-      <div style="font-size:26px;font-weight:700">GÜN ${n} <span class="dim" style="font-size:18px">/ ${S.uzunluk}</span></div></div>
-      <div style="text-align:right"><div class="dim tiny" style="letter-spacing:2px">BUGÜN</div><div style="font-size:26px;font-weight:700;color:${bitti===ids.length?'var(--ok)':'#fff'}">${bitti}/${ids.length}</div></div></div>
-    <div class="bar gold" style="margin-top:8px"><i style="width:${Math.min(100,n/S.uzunluk*100)}%"></i></div>
-    ${bitti<ids.length?`<div class="gun-sure"><span>⏳ Günün bitmesine</span><b id="gunSure">${gunKalan()}</b></div>`:''}
-    ${T?`<div class="banner" data-act="aracAc" data-id="${T.tip}"><span>${T.tip==='odak'?'🎯 Odak':'🧘 Nefes'} sürüyor</span><span class="sp"></span><b id="tBanner">${mmss(kalan(T))}</b></div>`:''}
-  </div>`;
   if (S.ceza) h += `<div class="win red"><div class="ttl" style="color:var(--bad)"><span class="bang">!</span>Ceza Görevi</div>
     <div class="sub">Kaçırılan günün bedeli. Bitirmeden bugünkü görevler açılmaz.</div>`+
     S.ceza.gorev.map((x,i)=>`<div class="check ${S.ceza.yapilan.includes(i)?'on':''}" data-act="ceza" data-id="${i}"><div class="box">${S.ceza.yapilan.includes(i)?'✓':''}</div><div class="lbl">${x}</div></div>`).join('')+
@@ -709,9 +743,20 @@ function render(){
 /* ---------- OLAYLAR ---------- */
 document.getElementById('nav').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
+  const sira2 = ['bugun','araclar','profil','ayar'], yon = sira2.indexOf(b.dataset.tab) >= sira2.indexOf(sekme) ? 'ileri' : 'geri';
   sekme = b.dataset.tab; if (sekme!=='araclar') arac = null;
-  ses('tik'); render(); scrollTo(0,0);
+  ses('tik');
+  const degis = () => { render(); scrollTo(0,0); };
+  const kok = document.documentElement;
+  if (document.startViewTransition && !document.body.classList.contains('az-efekt') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    kok.dataset.vt = yon;
+    document.startViewTransition(degis).finished.finally(() => { delete kok.dataset.vt; app.focus({preventScroll:true}); });
+  } else { degis(); app.focus({preventScroll:true}); }
 };
+// klavye: tıklanabilir kartlar Enter/Boşluk ile de çalışsın
+document.addEventListener('keydown', e => {
+  if ((e.key==='Enter' || e.key===' ') && e.target.matches && e.target.matches('[data-act]:not(button):not(input)')) { e.preventDefault(); e.target.click(); }
+});
 pop.onclick = e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   if (b.dataset.act==='kapat') { popKapat(); render(); }
