@@ -165,6 +165,7 @@ window.DY = (() => {
     else if (tip==='ganimet') bekle(() => goster('boran', ['QUEST CLEAR! Bugün tam bir savaşçıydın!', 'Yarın aynı ateşle geri gel!'], 4500), 500);
     else if (tip==='ceza') bekle(() => goster('kage', ['Dün kaçtın. Bugün kaçmak yok.', 'Ceza görevini bitir. Sonra konuşuruz.'], 5000), 500);
     else if (tip==='dondu') bekle(() => goster('aria', ['Seri dondurucu devreye girdi. Bu sefer serini ben kurtardım.', 'Bir dahakine sen kurtar, {ad}.'], 4500), 500);
+    else if (tip==='boss') bekle(() => goster('boran', [`${(x.b||{}).ad||'Boss'} yere serildi! İşte benim avcım!`], 4500), 500);
     else if (tip==='sinif') bekle(() => goster('kage', [`Sınıfın değişti: ${(SINIF[x.s]||{}).ad||''}. Yolun şekilleniyor.`], 4500), 500);
   }
   function rastgele(kim){
@@ -192,7 +193,9 @@ window.DY = (() => {
 
   // ilk açılış (kurulum): ARIA kendini tanıtır
 
-  return { portre, goster, olay, rastgele, kart, KAR };
+  // çok karakterli sahne (hikâye bölümleri): ekran boşalınca sırayla konuşurlar
+  function sahne(satirlar){ bekle(() => { sira2.length = 0; aktif = null; satirlar.forEach(([kim, m]) => goster(kim, [m], 4200)); }, 500, 60000); }
+  return { portre, goster, olay, rastgele, kart, sahne, KAR };
 })();
 
 // karakter modülü yüklendi: ilk ekranı portrelerle yeniden çiz

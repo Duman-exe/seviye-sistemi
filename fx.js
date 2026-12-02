@@ -198,7 +198,7 @@ window.FX = (() => {
   /* ---------- ANİME SAHNESİ: konsantrasyon çizgileri + kesik + dev yazı ---------- */
   function anime(baslik, alt, renk, sure=1500){
     if (azMi()) return;
-    const el = document.createElement('div'); el.className = 'anime'; el.style.setProperty('--ac', renk);
+    const el = document.createElement('div'); el.className = 'anime'; el.style.setProperty('--ac', renk); el.style.setProperty('--n', [...baslik].length);
     el.innerHTML = `<canvas></canvas><div class="an-serit"></div><div class="an-kesik"></div>
       <div class="an-yazi" data-t="${baslik}">${baslik}</div><div class="an-alt">${alt}</div>`;
     katmanUst().appendChild(el);
@@ -260,6 +260,8 @@ window.FX = (() => {
     else if (tip==='ganimet') { anime('QUEST CLEAR!', 'TÜM GÖREVLER TAMAMLANDI', '#ffd25a', 1700);
       setTimeout(() => { halkalar('#ffd25a', W/2, oy, 2); patlama(W/2, oy, ['#ffd25a','#fff3c4'], 70, 7); }, 1500); }
     else if (tip==='gunluk') { flas(temaRenk(), .25); }
+    else if (tip==='boss') { const c = (q.b||{}).renk || '#ff3d5a'; anime('BOSS DEFEATED!', ((q.b||{}).ad||'').toLocaleUpperCase('tr'), c, 1900); sars('sars2'); flas(c,.6);
+      setTimeout(() => { halkalar(c, W/2, oy, 4); patlama(W/2, oy, [c,'#ffd25a','#fff'], 120, 11); }, 1700); }
   }
 
   /* ---------- sandık açılışı ---------- */

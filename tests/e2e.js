@@ -81,6 +81,35 @@ const kontrol = (ad, kosul, ek='') => { if (kosul) { gecti++; console.log('  ✓
   await p.click('#pop [data-act=kapat]'); await p.waitForTimeout(300);
   await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(500); await shot('12-koleksiyon');
 
+  console.log('İçerik: boss, kendi görevin, hikâye');
+  await p.click('nav [data-tab=bugun]'); await p.waitForTimeout(700);
+  kontrol('haftalık boss penceresi var', !!(await p.$('.boss .boss-svg')));
+  await p.evaluate(() => document.querySelector('.boss').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await shot('14-boss');
+  await p.click('nav [data-tab=ayar]'); await p.waitForTimeout(700);
+  const onceki = await p.evaluate(() => S.gorevler.length);
+  await p.fill('#ozAd', 'Gitar çal'); await p.selectOption('#ozTip', 'sure'); await p.fill('#ozHedef', '20');
+  await p.click('[data-act=icOzelEkle]'); await p.waitForTimeout(400);
+  kontrol('kendi görevin eklendi', await p.evaluate(n => S.gorevler.length === n + 1 && Object.values(S.ozel).some(q => q.ad === 'Gitar çal' && q.base === 20), onceki));
+  await p.click('nav [data-tab=bugun]'); await p.waitForTimeout(700);
+  kontrol('kendi görevin bugün listesinde', await p.evaluate(() => [...document.querySelectorAll('.q .nm')].some(e => e.textContent.includes('Gitar çal'))));
+  await p.evaluate(() => { const k = Object.keys(S.boss).sort().pop(); S.boss[k].hedef = 1; S.boss[k].id = 'golem'; basarimKontrol(); render(); sira(); });
+  kontrol('boss yenildi olarak işaretlendi', await p.evaluate(() => Object.values(S.boss).some(v => v.yenildi)));
+  let bossPop = false, bossAnime = false;
+  for (let i = 0; i < 8 && !bossPop; i++) {
+    await p.waitForTimeout(700);
+    if (await p.evaluate(() => [...document.querySelectorAll('.anime .an-yazi')].some(e => e.textContent.includes('BOSS')))) bossAnime = true;
+    if (await p.$('#pop .boss-pop')) { bossPop = true; await p.waitForTimeout(900); await shot('15-boss-yenildi'); break; }
+    if (await p.$('#pop.show')) await p.evaluate(() => popKapat());
+  }
+  kontrol('BOSS DEFEATED sahnesi', bossAnime);
+  kontrol('boss ödül penceresi', bossPop);
+  await p.evaluate(() => { while (kuyruk.length) kuyruk.pop(); popKapat(); });
+  await p.waitForTimeout(300); await p.evaluate(() => { while (kuyruk.length) kuyruk.pop(); popKapat(); S.say.gun = 7; S.hikaye = []; basarimKontrol(); while (kuyruk.length) kuyruk.pop(); });
+  kontrol('hikâye bölümü açıldı', await p.evaluate(() => S.hikaye.length === 1));
+  await p.waitForTimeout(1500); await shot('16-hikaye'); await p.evaluate(() => popKapat());
+  await p.click('nav [data-tab=profil]'); await p.waitForTimeout(700);
+  kontrol('profilde hikâye listesi', await p.evaluate(() => document.querySelectorAll('.hk-liste .acik').length >= 1));
+
   console.log('Ayarlar ve sağlamlık');
   await p.click('nav [data-tab=ayar]'); await p.waitForTimeout(700); await shot('13-ayarlar');
   await p.click('[data-act=efekt][data-id=az]'); await p.waitForTimeout(300);

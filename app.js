@@ -120,6 +120,7 @@ const hash = s => { let h=2166136261; for(const c of s) h=Math.imul(h^c.charCode
 let S = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
 if (S && S.v!==2) S = null;
+if (S && S.ozel) Object.assign(QL, S.ozel); // kullanıcının kendi görevleri
 const kaydet = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 
 function yeniOyuncu(cevap){
@@ -232,6 +233,7 @@ function statEkle(k, d){
 }
 function basarimKontrol(){
   for (const b of BASARIM) if (!S.basarim.includes(b.id) && b.k(S)) { S.basarim.push(b.id); kuyruk.push({tip:'basarim',b}); }
+  if (window.IC) IC.kontrol();
 }
 function ilerle(id, deger){
   const g = gun(), q = QL[id]; if (!(id in g.h) || S.ceza) return;
@@ -378,6 +380,7 @@ function sira(){
     <div class="gp-uyari ${S.mod==='hard'?'hard':''}">${S.mod==='hard'?'⚠ UYARI: Görevlerin tamamı bitmezse ceza uygulanır.':'Seriyi korumak için en az yarısını tamamla.'}</div>
     <div class="gp-sure">KALAN SÜRE <b id="gpSure">${gunKalan()}</b></div>
     <button class="btn full" data-act="kapat">Kabul Et</button></div>`); }
+  else if (q.tip==='boss' && window.IC) popAc(IC.bossPop(q));
   else if (q.tip==='dondu') popAc(`<div class="win center" style="--line:#6fd3ff"><div class="ttl" style="color:#6fd3ff">❄ Seri Korundu</div>
     <div>${q.n} günü kaçırdın ama seri dondurucu devreye girdi.</div><div class="dim small" style="margin:8px 0">Kalan dondurucu: ${S.dondurucu}</div>${onay()}</div>`);
   else if (q.tip==='ceza') popAc(`<div class="win red center"><div class="ttl" style="color:var(--bad)"><span class="bang">!</span>Uyarı</div>
@@ -521,6 +524,7 @@ function ekranBugun(){
     ${g.ganimet?'<div class="center" style="color:var(--ok);font-weight:700;margin-top:10px">✓ BUGÜN TAMAMLANDI</div>':''}
   </div>`;
   const kartlar = S.kartlar.length ? S.kartlar : [hash(dk())%KARTLAR.length];
+  if (window.IC) h += IC.bossHTML();
   h += `<div><div class="dim tiny center" style="letter-spacing:2px;margin-top:6px">GÜNÜN SÖZÜ</div><div style="margin-top:6px">${kartHTML(kartlar[hash(dk()+'k')%kartlar.length],false,'genis')}</div></div>`;
   return h;
 }
@@ -630,6 +634,7 @@ function ekranProfil(){
   <div class="win"><div class="ttl">İstatistik</div><div class="grid2 small">
     <div class="cell">🔥 Seri<br><b style="font-size:22px">${S.seri}</b></div><div class="cell">🏅 En iyi seri<br><b style="font-size:22px">${S.enIyiSeri}</b></div>
     <div class="cell">📅 Geçerli gün<br><b style="font-size:22px">${S.say.gun}</b></div><div class="cell">✅ Görev<br><b style="font-size:22px">${S.say.gorev}</b></div></div></div>
+  ${window.IC ? IC.hikayeHTML() : ''}
   <div class="win center"><div class="ttl">Avcı Kartı</div><div class="sub">Profilini resim olarak kaydet ya da arkadaşlarına gönder.</div>
     <button class="btn gold full" data-act="avciKarti">🪪 Avcı kartımı oluştur</button></div>
   <div class="win purple"><div class="ttl" style="color:var(--purple)">Başarımlar ${S.basarim.length}/${BASARIM.length}</div>
@@ -657,6 +662,7 @@ function ekranAyar(){
     <div class="seg"><button class="${S.efekt!=='az'?'on':''}" data-act="efekt" data-id="tam">✨ Tam</button><button class="${S.efekt==='az'?'on':''}" data-act="efekt" data-id="az">Az (hızlı)</button></div>
     <div class="dim small" style="margin-top:6px">Telefon kasıyorsa "Az" seç: parçacıklar ve açılış animasyonu kapanır.</div></div>
   ${window.HT ? HT.ayarHTML() : ''}
+  ${window.IC ? IC.ozelHTML() : ''}
   <div class="win"><div class="ttl">Programını Düzenle</div><div class="sub">${S.gorevler.length} görev · değişiklik bugünden geçerli</div>
     ${S.gorevler.map(id=>{const q=QL[id];return `<div class="row" style="padding:6px 0;border-bottom:1px dashed #1d3768"><span>${q.ic}</span>
       <span class="sp">${esc(typeof q.ad==='function'?q.ad('…'):q.ad)}</span><span class="tag zor-${q.zor}">${ZOR_AD[q.zor]}</span><button class="mini" data-act="cikar" data-id="${id}">✕</button></div>`}).join('')}
@@ -737,7 +743,7 @@ function render(){
   if (adIn) adIn.onchange = () => { S.ad = adIn.value.trim() || S.ad; kaydet(); toast('Kaydedildi'); };
   const dosya = document.getElementById('dosya');
   if (dosya) dosya.onchange = () => { const f=dosya.files[0]; if(!f) return;
-    f.text().then(t=>{ const d=JSON.parse(t); if(!d||d.v!==2||!d.gunler) throw 0; S=d; kaydet(); tazele(); toast('Yedek yüklendi'); }).catch(()=>toast('Geçersiz yedek dosyası')); };
+    f.text().then(t=>{ const d=JSON.parse(t); if(!d||d.v!==2||!d.gunler) throw 0; S=d; if (S.ozel) Object.assign(QL, S.ozel); kaydet(); tazele(); toast('Yedek yüklendi'); }).catch(()=>toast('Geçersiz yedek dosyası')); };
   if (window.FX) FX.sonra();
 }
 

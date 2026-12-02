@@ -612,3 +612,44 @@ body.az-efekt .d-tik{animation:none}
 
 /* odaklanan/kaydırılan öğe üst çubuk ve yüzen menünün altında kalmasın (WCAG 2.4.11) */
 html{scroll-padding:76px 0 130px}
+
+/* =====================================================================
+   v8 — haftalık boss, hikâye, kendi görevin
+   ===================================================================== */
+.boss{--bc:#ff3d5a;background:
+  radial-gradient(circle at 15% 40%,color-mix(in srgb,var(--bc) 22%,transparent),transparent 55%),
+  repeating-linear-gradient(-45deg,color-mix(in srgb,var(--bc) 5%,transparent) 0 2px,transparent 2px 12px),
+  linear-gradient(180deg,rgba(24,8,18,.75),rgba(6,8,22,.9))}
+.boss-ust{display:flex;align-items:center;gap:14px}
+.boss-svg{flex:none;width:86px;height:86px;overflow:visible;filter:drop-shadow(0 0 10px var(--bc))}
+.boss-svg .b-dis{fill:color-mix(in srgb,var(--bc) 18%,#0a0610);stroke:var(--bc);stroke-width:2;transform-origin:60px 60px;animation:don 30s linear infinite}
+.boss-svg .b-ic{fill:#07040c;stroke:var(--bc);stroke-width:1.5}
+.boss-svg .b-goz{fill:color-mix(in srgb,var(--bc) 70%,#fff);animation:bossGoz 4s ease-in-out infinite;transform-origin:60px 60px}
+.boss-svg .b-bebek{fill:#07040c;animation:bossBak 6s ease-in-out infinite}
+@keyframes bossGoz{0%,46%,54%,100%{transform:scaleY(1)}50%{transform:scaleY(.1)}}
+@keyframes bossBak{0%,100%{transform:translateX(0)}30%{transform:translateX(-8px)}70%{transform:translateX(8px)}}
+.boss-etiket{font-size:13px;color:var(--bc);font-weight:700}
+.boss-ad{margin:0;font-family:'Chakra Petch',sans-serif;font-size:22px;line-height:1.15;color:#fff;text-shadow:0 0 12px var(--bc)}
+.boss-gorev{margin-top:4px;font-size:15px;color:var(--txt)}
+.boss-hp{margin-top:12px}
+.boss-hp .bar{height:12px;border-color:color-mix(in srgb,var(--bc) 50%,#1d3768)}
+.boss-hp .bar>i{background:linear-gradient(90deg,#8a0f25,var(--bc));box-shadow:0 0 12px var(--bc)}
+.boss-hp-yazi{display:flex;justify-content:space-between;margin-top:5px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.boss.yenildi .boss-svg{filter:grayscale(1) brightness(.6);opacity:.6}
+.boss.yenildi .boss-ad{text-decoration:line-through;text-decoration-color:var(--bc)}
+.boss-pop .boss-svg{width:130px;height:130px;margin:8px auto;display:block;animation:slam .7s cubic-bezier(.2,1.5,.4,1) backwards}
+.hk-liste{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hk-liste li{display:flex}
+.hk-btn,.hk-liste .kilit{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid #1d3768;border-radius:3px;text-align:left}
+.hk-btn{background:linear-gradient(90deg,rgba(63,224,255,.1),transparent);border-color:rgba(63,224,255,.4)}
+.hk-liste .kilit{color:#3c5480;background:rgba(4,9,24,.5)}
+.hk-no{flex:none;display:grid;place-items:center;width:28px;height:28px;font-family:'Chakra Petch',sans-serif;font-weight:700;
+  clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:#132a55;color:#9fdcff}
+.hk-btn .hk-no{background:#3fe0ff;color:#04101f}
+.hk-ad{flex:1;font-weight:600}
+.hk-oku{font-size:13px;color:#3fe0ff;font-weight:700}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#7f93b8 50%),linear-gradient(135deg,#7f93b8 50%,transparent 50%);
+  background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+
+/* anime başlığı: uzun yazılar dar ekrana sığsın */
+.an-yazi{font-size:min(clamp(52px,16vw,112px),calc(165vw / var(--n,10)))}
