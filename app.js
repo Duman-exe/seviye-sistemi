@@ -217,6 +217,7 @@ function xpVer(n, sebep){
   if (n>0) S.toplamExp += n;
   S.sezon[ay] = Math.max(0,(S.sezon[ay]||0)+n);
   if (sebep) toast((n>0?'+':'')+n+' EXP · '+sebep);
+  if (window.FX) FX.exp(n);
   while (S.exp >= gerekli(S.lv)) { S.exp -= gerekli(S.lv); S.lv++; kuyruk.push({tip:'lv',lv:S.lv}); }
   if (rank(S.lv)!==eskiR) kuyruk.push({tip:'rank',r:rank(S.lv)});
   const yL = lig(S.sezon[ay]);
@@ -240,7 +241,7 @@ function ilerle(id, deger){
   const once = eski>=h, sonra = deger>=h;
   g.y[id] = deger;
   const xp = ZOR_XP[q.zor], sp = q.zor==='zor'?2:1;
-  if (!once && sonra) { xpVer(xp, qAd(id,g)); statEkle(q.kat, sp); S.say.gorev++; ses('odul'); }
+  if (!once && sonra) { if (window.FX) FX.yeniQ = id; xpVer(xp, qAd(id,g)); statEkle(q.kat, sp); S.say.gorev++; ses('odul'); }
   if (once && !sonra) { xpVer(-xp); statEkle(q.kat, -sp); S.say.gorev--; }
   gunDegerlendir(g);
   basarimKontrol(); kaydet(); render(); sira();
@@ -315,8 +316,18 @@ function ses(tip){
 }
 function toast(m){ const el=document.getElementById('toast'), d=document.createElement('div'); d.textContent=m; el.appendChild(d); setTimeout(()=>d.remove(),2600); }
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const kartHTML = (i, kilit) => { const [k,s]=KARTLAR[i]; return `<div class="kart ${kilit?'lock':''}" style="--c:${STAT[k].renk}">
-  <div class="k-kat">${STAT[k].ic} ${STAT[k].ad}</div><div class="k-soz">${kilit?'???':'“'+esc(s)+'”'}</div></div>`; };
+// Kart nadirliği: her kategorideki 5 kartın sırasına göre
+const NADIR = [['SIRADAN','sir',1],['SIRADAN','sir',1],['NADİR','nad',2],['EPİK','epi',3],['EFSANEVİ','efs',4]];
+const kartNo = i => '#'+String(i+1).padStart(2,'0');
+const kartHTML = (i, kilit, mod='') => {
+  if (kilit) return `<div class="kart lock ${mod}"><div class="k-arka"><b>◈</b><span>${kartNo(i)}</span></div></div>`;
+  const [k,s] = KARTLAR[i], [nAd,nC,yildiz] = NADIR[i%5], st = STAT[k];
+  return `<div class="kart k3d ${nC} ${mod}" style="--c:${st.renk}" data-act="kartBak" data-id="${i}">
+    <div class="k-ust"><span>${st.ad}</span><span>${kartNo(i)}</span></div>
+    <div class="k-resim"><div class="k-sembol">${st.ic}</div></div>
+    <div class="k-soz">“${esc(s)}”</div>
+    <div class="k-alt">${'◆'.repeat(yildiz)} ${nAd}</div><div class="k-foil"></div></div>`; };
+const rankHTML = (r, st='') => `<div class="rank r-${r}" style="${st}"><i class="rk-halka"></i><span>${r}</span></div>`;
 
 const pop = document.getElementById('pop');
 const popAc = html => { pop.innerHTML = html; pop.classList.add('show'); };
@@ -328,9 +339,9 @@ function sira(){
   ses({lv:'lv',rank:'lv',lig:'lv',ceza:'ceza',ganimet:'sandik'}[q.tip]||'odul');
   const onay = (cls='') => `<button class="btn ${cls} full" data-act="kapat">Onayla</button>`;
   if (q.tip==='lv') popAc(`<div class="win lvlup center"><div class="ttl"><span class="bang">!</span>Bildirim</div>
-    <div class="dim">SEVİYE ATLADIN</div><div class="big" style="margin:16px 0">LV. ${q.lv}</div>${onay()}</div>`);
+    <div class="isin"></div><div class="lvup-yazi">SEVİYE ATLADIN</div><div class="big" style="margin:16px 0">LV. ${q.lv}</div>${onay()}</div>`);
   else if (q.tip==='rank') popAc(`<div class="win gold lvlup center"><div class="ttl" style="color:var(--gold)">Yeniden Değerlendirme</div>
-    <div class="dim">Yeni rütbe atandı</div><div class="rank" style="margin:16px auto;width:90px;height:90px;font-size:54px">${q.r}</div>${onay('gold')}</div>`);
+    <div class="dim">Yeni rütbe atandı</div><div class="isin"></div>${rankHTML(q.r,'margin:22px auto;width:96px;height:96px;font-size:54px')}${onay('gold')}</div>`);
   else if (q.tip==='lig') popAc(`<div class="win gold lvlup center"><div class="ttl" style="color:${q.l.renk}">Lig Yükseldi</div>
     <div class="big" style="color:${q.l.renk};text-shadow:0 0 14px ${q.l.renk};font-size:46px;margin:14px 0">${q.l.ad}</div><div class="dim">Bu sezon ${q.l.ad} ligine çıktın.</div><br>${onay('gold')}</div>`);
   else if (q.tip==='sinif') { const c=SINIF[q.s]; popAc(`<div class="win purple lvlup center"><div class="ttl" style="color:var(--purple)">Sınıf Değişti</div>
@@ -346,16 +357,22 @@ function sira(){
     <div>${q.kacan} gün görevler tamamlanmadı. Seri sıfırlandı.</div>
     ${q.hard?`<div class="dim" style="margin:8px 0">HARD MODE: −${q.kayip} EXP.<br>Ceza görevi bitmeden bugünkü görevler kilitli.</div>`:'<div class="dim" style="margin:8px 0">Bugün yeniden başla. Her gün yeni bir şans.</div>'}
     <button class="btn bad full" data-act="kapat">Kabul Et</button></div>`);
+  if (window.FX) FX.kutla(q.tip);
 }
 function sandikSonuc(){
   const r = ganimetAc(); if (!r) return popKapat();
   ses('sandik');
   let odul = '';
-  if (r.kart!==undefined) odul = `<div class="dim small" style="margin:10px 0 6px">YENİ KART</div>${kartHTML(r.kart)}`;
+  if (r.kart!==undefined) odul = `<div class="yeni-kart" style="--c:${STAT[KARTLAR[r.kart][0]].renk}">YENİ KART · ${NADIR[r.kart%5][0]}</div>${kartHTML(r.kart,false,'buyuk flip')}`;
   else if (r.frz) odul = `<div style="font-size:40px;margin-top:10px">❄</div><b>+1 Seri Dondurucu</b><div class="dim small">Bir günü kaçırırsan serin korunur.</div>`;
   else odul = `<div style="font-size:40px;margin-top:10px">${STAT[r.stat].ic}</div><b style="color:${STAT[r.stat].renk}">${STAT[r.stat].ad} +1</b>`;
-  popAc(`<div class="win gold center"><div class="ttl" style="color:var(--gold)">Ganimet</div>
-    <div class="big" style="font-size:38px">+${r.xp} EXP</div>${odul}<br><button class="btn gold full" data-act="kapat">Al</button></div>`);
+  popAc(`<div class="win gold center ganimet"><div class="isin"></div><div class="ttl" style="color:var(--gold)">Ganimet</div>
+    <div class="big xp-sayi" style="font-size:38px">+${r.xp} EXP</div>${odul}<br><button class="btn gold full" data-act="kapat">Al</button></div>`);
+}
+function kartBak(i){
+  ses('tik');
+  popAc(`<div class="win center kartpop" style="--line:${STAT[KARTLAR[i][0]].renk}"><div class="isin"></div>${kartHTML(i,false,'buyuk')}
+    <div class="dim tiny" style="margin:10px 0">Kartı parmağınla eğ</div><button class="btn full" data-act="kapat">Kapat</button></div>`);
 }
 
 /* ---------- ZAMANLAYICILAR ---------- */
@@ -402,10 +419,10 @@ const app = document.getElementById('app');
 
 function profilKart(){
   const p = Math.min(100, S.exp/gerekli(S.lv)*100), c = SINIF[sinif()];
-  return `<div class="win"><div class="row"><div class="rank">${rank(S.lv)}</div><div class="sp">
+  return `<div class="win"><div class="row">${rankHTML(rank(S.lv))}<div class="sp">
     <div class="row"><b style="font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S.ad)}</b><span class="tag" style="color:var(--purple);border-color:var(--purple)">${c.ic} ${c.ad}</span></div>
     <div class="row small dim"><span>LV. <b style="color:#fff;font-size:18px">${S.lv}</b></span><span class="sp"></span><span>${S.exp} / ${gerekli(S.lv)} EXP</span></div>
-    <div class="bar" style="margin-top:4px"><i style="width:${p}%"></i></div>
+    <div class="bar" id="xpBar" style="margin-top:4px"><i style="width:${p}%"></i></div>
     <div class="row small dim" style="margin-top:5px"><span>🔥 Seri <b style="color:#fff">${S.seri}</b></span><span>❄ <b style="color:#6fd3ff">${S.dondurucu}</b></span>
       <span class="sp"></span>${S.mod==='hard'?'<span class="tag" style="color:var(--bad);border-color:var(--bad)">💀 HARD</span>':''}</div>
   </div></div></div>`;
@@ -426,7 +443,7 @@ function gorevSatir(id, g, kilit){
       (q.kron?`<button class="mini" id="kr-${id}" data-act="kron" data-id="${id}">${KR&&KR.id===id?'⏹ …':'⏱ Kronometre'}</button>`:'')+
       `<button class="mini ok" data-act="tamam" data-id="${id}">✓ Tamam</button></div>`;
   }
-  return `<div class="q ${ok?'done':''}" style="--c:${renk}"><div class="ic">${ok?'✓':q.ic}</div><div class="sp">
+  return `<div class="q ${ok?'done':''}" data-q="${id}" style="--c:${renk}"><div class="ic">${ok?'✓':q.ic}</div><div class="sp">
     <div class="nm">${esc(qAd(id,g))}</div>
     <div class="meta"><span class="tag" style="color:${renk};border-color:${renk}">${STAT[q.kat].ad}</span><span class="tag zor-${q.zor}">${ZOR_AD[q.zor]}</span><span class="tag">+${ZOR_XP[q.zor]} EXP</span></div>
     ${ilerleme}${ctl}</div></div>`;
@@ -455,7 +472,7 @@ function ekranBugun(){
     ${g.ganimet?'<div class="center" style="color:var(--ok);font-weight:700;margin-top:10px">✓ BUGÜN TAMAMLANDI</div>':''}
   </div>`;
   const kartlar = S.kartlar.length ? S.kartlar : [hash(dk())%KARTLAR.length];
-  h += `<div class="dim tiny center" style="letter-spacing:2px;margin-top:6px">GÜNÜN SÖZÜ</div><div style="margin-top:6px">${kartHTML(kartlar[hash(dk()+'k')%kartlar.length])}</div>`;
+  h += `<div><div class="dim tiny center" style="letter-spacing:2px;margin-top:6px">GÜNÜN SÖZÜ</div><div style="margin-top:6px">${kartHTML(kartlar[hash(dk()+'k')%kartlar.length],false,'genis')}</div></div>`;
   return h;
 }
 
@@ -543,7 +560,7 @@ function ekranProfil(){
     if (g && g.dondu) cls='frz'; else if (g && g.gecerli) cls = oran(g)>=1?'full':'half'; else if (k<dk()) cls='miss';
     takvim += `<div class="${cls} ${k===dk()?'now':''}">${gNo}</div>`;
   }
-  return `<div class="win center"><div class="rank" style="margin:0 auto 8px;width:80px;height:80px;font-size:46px">${rank(S.lv)}</div>
+  return `<div class="win center">${rankHTML(rank(S.lv),'margin:8px auto 14px;width:84px;height:84px;font-size:46px')}
     <div style="font-size:24px;font-weight:700">${esc(S.ad)}</div>
     <div style="color:var(--purple);font-weight:700;letter-spacing:2px">${c.ic} ${c.ad.toUpperCase()} · LV. ${S.lv}</div>
     <div class="dim small" style="margin-top:4px">${c.acik}</div>
@@ -567,7 +584,7 @@ function ekranProfil(){
   <div class="win purple"><div class="ttl" style="color:var(--purple)">Başarımlar ${S.basarim.length}/${BASARIM.length}</div>
     <div class="ach">${BASARIM.map(b=>`<div class="${S.basarim.includes(b.id)?'':'lock'}" title="${esc(b.acik)}"><b>${b.ic}</b>${esc(b.ad)}</div>`).join('')}</div></div>
   <div class="win"><div class="ttl">Kart Koleksiyonu ${S.kartlar.length}/${KARTLAR.length}</div><div class="sub">Tüm görevleri bitirince açılan sandıklardan düşer.</div>
-    <div style="display:grid;gap:8px">${KARTLAR.map((_,i)=>kartHTML(i,!S.kartlar.includes(i))).join('')}</div></div>`;
+    <div class="koleksiyon">${KARTLAR.map((_,i)=>kartHTML(i,!S.kartlar.includes(i))).join('')}</div></div>`;
 }
 
 /* --- Ayarlar --- */
@@ -651,6 +668,7 @@ function render(){
     ob ||= {adim:0, c:{hedefler:[]}};
     nav.style.display = 'none';
     app.innerHTML = ekranKurulum();
+    if (window.FX) FX.sonra();
     return;
   }
   nav.style.display = '';
@@ -661,6 +679,7 @@ function render(){
   const dosya = document.getElementById('dosya');
   if (dosya) dosya.onchange = () => { const f=dosya.files[0]; if(!f) return;
     f.text().then(t=>{ const d=JSON.parse(t); if(!d||d.v!==2||!d.gunler) throw 0; S=d; kaydet(); tazele(); toast('Yedek yüklendi'); }).catch(()=>toast('Geçersiz yedek dosyası')); };
+  if (window.FX) FX.sonra();
 }
 
 /* ---------- OLAYLAR ---------- */
@@ -672,7 +691,7 @@ document.getElementById('nav').onclick = e => {
 pop.onclick = e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   if (b.dataset.act==='kapat') { popKapat(); render(); }
-  if (b.dataset.act==='sandik') sandikSonuc();
+  if (b.dataset.act==='sandik') { if (window.FX) FX.sandikAc(sandikSonuc); else sandikSonuc(); }
 };
 app.oninput = e => { if (e.target.id==='obAd') ob.c.ad = e.target.value; };
 app.onclick = e => {
@@ -700,6 +719,7 @@ app.onclick = e => {
     if (KR && KR.id===id) { const sn=Math.floor((Date.now()-KR.bas)/1000); KR=null; ilerle(id,(g.y[id]||0)+sn); }
     else { KR = {id, bas:Date.now()}; render(); }
   }
+  else if (a==='kartBak') kartBak(Number(id));
   else if (a==='ganimet') { kuyruk.unshift({tip:'ganimet'}); sira(); }
   else if (a==='ceza') { const i=Number(id), y=S.ceza.yapilan, j=y.indexOf(i); if(j>=0) y.splice(j,1); else y.push(i); ses('tik'); kaydet(); render(); }
   else if (a==='cezaBitir') { if (S.ceza.yapilan.length<S.ceza.gorev.length) return; S.ceza=null; S.say.ceza++; xpVer(15,'Ceza tamamlandı'); toast('Kilit kalktı. Görevlerine dön.'); basarimKontrol(); kaydet(); render(); sira(); }
