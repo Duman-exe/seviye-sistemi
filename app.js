@@ -241,7 +241,7 @@ function ilerle(id, deger){
   const once = eski>=h, sonra = deger>=h;
   g.y[id] = deger;
   const xp = ZOR_XP[q.zor], sp = q.zor==='zor'?2:1;
-  if (!once && sonra) { if (window.FX) FX.yeniQ = id; xpVer(xp, qAd(id,g)); statEkle(q.kat, sp); S.say.gorev++; ses('odul'); }
+  if (!once && sonra) { if (window.FX) FX.yeniQ = id; if (window.DY) DY.olay('gorev', q.kat); xpVer(xp, qAd(id,g)); statEkle(q.kat, sp); S.say.gorev++; ses('odul'); }
   if (once && !sonra) { xpVer(-xp); statEkle(q.kat, -sp); S.say.gorev--; }
   gunDegerlendir(g);
   basarimKontrol(); kaydet(); render(); sira();
@@ -370,6 +370,7 @@ function sira(){
     ${q.hard?`<div class="dim" style="margin:8px 0">HARD MODE: −${q.kayip} EXP.<br>Ceza görevi bitmeden bugünkü görevler kilitli.</div>`:'<div class="dim" style="margin:8px 0">Bugün yeniden başla. Her gün yeni bir şans.</div>'}
     <button class="btn bad full" data-act="kapat">Kabul Et</button></div>`);
   if (window.FX) FX.kutla(q.tip, q);
+  if (window.DY) DY.olay(q.tip, q);
 }
 function sandikSonuc(){
   const r = ganimetAc(); if (!r) return popKapat();
@@ -463,7 +464,7 @@ function gorevSatir(id, g, kilit){
 }
 function ekranBugun(){
   const g = gun(), n = gunNo(), ids = Object.keys(g.h), bitti = ids.filter(id=>yapildi(g,id)).length;
-  let h = profilKart();
+  let h = profilKart() + (window.DY ? DY.kart() : '');
   if (n > S.uzunluk) h += `<div class="win gold center"><div class="ttl" style="color:var(--gold)">🏁 Program Tamamlandı</div>
     <div>${S.uzunluk} günü bitirdin. Yeni bir döngüye hazır mısın?</div><br>
     <div class="grid2"><button class="btn gold" data-act="uzat">+66 gün uzat</button><button class="btn" data-act="yenitest">Yeni program</button></div></div>`;
@@ -643,7 +644,7 @@ function ekranKurulum(){
   const geri = a>0 ? `<button class="btn ghost full" style="margin-top:8px" data-act="obGeri">Geri</button>` : '';
   const tek = (alan, ops) => ops.map(([v,ad,alt])=>`<button class="opt ${c[alan]===v?'on':''}" data-act="obSec" data-alan="${alan}" data-id="${v}">${ad}${alt?`<small>${alt}</small>`:''}</button>`).join('');
   let g = '';
-  if (a===0) g = `<div class="ttl"><span class="bang">!</span>Bildirim</div>
+  if (a===0) g = `${window.DY?`<div class="ob-rehber">${DY.portre('aria')}</div><div class="ob-balon"><b>ARIA</b> · SİSTEM REHBERİ<div class="ob-yazi">Uyan... Seni bekliyordum. Ben ARIA, bu Sistem'in rehberiyim.</div></div>`:''}<div class="ttl"><span class="bang">!</span>Bildirim</div>
     <div class="center" style="font-size:19px">Gizli görevin koşullarını karşıladın.</div>
     <div class="center dim" style="margin:10px 0">Sistem seni 66 gün boyunca güçlendirmek için bir program hazırlayacak.<br>66 gün, yeni bir alışkanlığın otomatiğe bağlanması için gereken ortalama süre.</div>
     ${ileri(true,'Kabul Et')}`;
@@ -743,6 +744,7 @@ app.onclick = e => {
     else { KR = {id, bas:Date.now()}; render(); }
   }
   else if (a==='kartBak') kartBak(Number(id));
+  else if (a==='rehber') { if (window.DY) DY.rastgele(id); }
   else if (a==='ganimet') { kuyruk.unshift({tip:'ganimet'}); sira(); }
   else if (a==='ceza') { const i=Number(id), y=S.ceza.yapilan, j=y.indexOf(i); if(j>=0) y.splice(j,1); else y.push(i); ses('tik'); kaydet(); render(); }
   else if (a==='cezaBitir') { if (S.ceza.yapilan.length<S.ceza.gorev.length) return; S.ceza=null; S.say.ceza++; xpVer(15,'Ceza tamamlandı'); toast('Kilit kalktı. Görevlerine dön.'); basarimKontrol(); kaydet(); render(); sira(); }
@@ -790,6 +792,7 @@ function tazele(){
   gunKontrol(); gun(); basarimKontrol();
   if (S.sonBildirim !== dk() && gunNo() <= S.uzunluk) { S.sonBildirim = dk(); kuyruk.push({tip:'gunluk'}); }
   kaydet(); render(); sira();
+  if (window.DY) DY.olay('acilis');
 }
 
 /* ---------- AVCI KARTI (paylaşılabilir PNG) ---------- */
@@ -821,7 +824,7 @@ function avciKarti(){
   // isim, sınıf
   const sn = SINIF[sinif()];
   x.fillStyle='#fff'; x.font=F(700,84); x.fillText(S.ad, W/2, 610);
-  x.fillStyle='#c3a6ff'; x.font=F(700,38); x.fillText(`${sn.ic}  ${sn.ad.toUpperCase()}   ·   LV. ${S.lv}`, W/2, 668);
+  x.fillStyle='#c3a6ff'; x.font=F(700,38); x.fillText(`◆  ${sn.ad.toUpperCase()}   ·   LV. ${S.lv}`, W/2, 668);
   // exp barı
   const bar = (bx,by,bw,bh,o,c1,c2) => { x.fillStyle='#0b1631'; x.fillRect(bx,by,bw,bh); const gg=x.createLinearGradient(bx,0,bx+bw,0); gg.addColorStop(0,c1); gg.addColorStop(1,c2||c1);
     x.fillStyle=gg; x.shadowColor=c1; x.shadowBlur=14; x.fillRect(bx,by,bw*Math.max(0,Math.min(1,o)),bh); x.shadowBlur=0; x.strokeStyle='#1d3768'; x.lineWidth=2; x.strokeRect(bx,by,bw,bh); };
@@ -834,12 +837,12 @@ function avciKarti(){
     bar(400,y,450,22,statDeger(k)/mx,cc); x.textAlign='right'; x.fillStyle='#fff'; x.font=F(700,36); x.fillText(statDeger(k), 930, y+24); });
   // alt kutular
   const L = lig(S.sezon[ayKey()]||0);
-  const kutu = [['🔥 SERİ',S.seri],['🏅 EN İYİ',S.enIyiSeri],['📅 GÜN',`${Math.min(gunNo(),S.uzunluk)}/${S.uzunluk}`],['🃏 KART',`${S.kartlar.length}/${KARTLAR.length}`]];
+  const kutu = [['SERİ',S.seri],['EN İYİ',S.enIyiSeri],['GÜN',`${Math.min(gunNo(),S.uzunluk)}/${S.uzunluk}`],['KART',`${S.kartlar.length}/${KARTLAR.length}`]];
   x.textAlign='center';
   kutu.forEach(([a,b],i) => { const bx=110+i*220, by=1140;
     x.fillStyle='rgba(12,24,52,.8)'; x.fillRect(bx,by,200,110); x.strokeStyle='#23406f'; x.lineWidth=2; x.strokeRect(bx,by,200,110);
     x.fillStyle='#7f93b8'; x.font=F(700,24); x.fillText(a, bx+100, by+40); x.fillStyle='#fff'; x.font=F(700,44); x.fillText(b, bx+100, by+90); });
-  x.fillStyle=L.renk; x.font=F(700,34); x.shadowColor=L.renk; x.shadowBlur=14; x.fillText(`🏆 ${L.etiket} Lig`, W/2, 1108); x.shadowBlur=0;
+  x.fillStyle=L.renk; x.font=F(700,34); x.shadowColor=L.renk; x.shadowBlur=14; x.fillText(`◆ ${L.etiket.toUpperCase()} LİG ◆`, W/2, 1108); x.shadowBlur=0;
   x.fillStyle='#3c5480'; x.font=F(600,24); x.fillText(kd(dk()).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}), W/2, H-60);
   const url = c.toDataURL('image/png');
   popAc(`<div class="win center" style="--line:${rc}"><div class="ttl">Avcı Kartı</div><img src="${url}" alt="Avcı kartı" style="width:100%;border-radius:6px;display:block">

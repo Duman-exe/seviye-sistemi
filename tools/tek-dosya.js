@@ -6,7 +6,7 @@ const ikon = 'data:image/svg+xml;base64,' + Buffer.from(oku('icon.svg')).toStrin
 h = h.replace(/<link rel="manifest"[^>]*>\n?/, '')
      .replace(/href="icon\.svg"/g, () => `href="${ikon}"`)
      .replace(/<link rel="stylesheet" href="(style|fx)\.css">/g, (_, f) => `<style>\n${oku(f + '.css')}\n</style>`)
-     .replace(/<script src="(app|fx)\.js"><\/script>/g, (_, f) => `<script>\n${oku(f + '.js')}\n</script>`);
+     .replace(/<script src="([\w-]+)\.js"><\/script>/g, (_, f) => `<script>\n${oku(f + '.js')}\n</script>`);
 fs.mkdirSync(path.join(kok, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(kok, 'dist', 'Seviye Sistemi.html'), h);
 console.log('dist/Seviye Sistemi.html', (h.length / 1024).toFixed(0) + ' KB');

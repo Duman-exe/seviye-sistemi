@@ -424,3 +424,98 @@ body.az-efekt .aurora,body.az-efekt .isik-huzme,body.az-efekt .rk-aura,body.az-e
 body.az-efekt .in,body.az-efekt .in2,body.az-efekt .zemin,body.az-efekt .mc g,body.az-efekt .kart{animation:none!important}
 body.az-efekt .win{backdrop-filter:none;-webkit-backdrop-filter:none}
 @media (prefers-reduced-motion:reduce){.win::after,.bar>i::after,.btn::after{display:none}*{animation:none!important;transition:none!important}}
+
+/* =====================================================================
+   v5 — ÇİZGİ İKONLAR
+   ===================================================================== */
+.ik{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 3px color-mix(in srgb,currentColor 70%,transparent));overflow:visible}
+.q .ic{color:#fff}
+.q .ic .ik{width:22px;height:22px;color:color-mix(in srgb,var(--c) 40%,#fff);filter:drop-shadow(0 0 5px var(--c))}
+.q.done .ic .ik{color:#05070f;filter:none}
+.k-sembol .ik{width:1em;height:1em;color:color-mix(in srgb,var(--c) 45%,#fff);stroke-width:1.6;filter:drop-shadow(0 0 8px var(--c)) drop-shadow(0 0 2px #fff)}
+.tag .ik,.mini .ik,.btn .ik{width:1em;height:1em}
+.ach div b .ik{width:28px;height:28px;stroke-width:1.6;color:#c3a6ff}
+.ach .lock b .ik{color:#3c5480;filter:none}
+nav button span .ik{width:22px;height:22px;stroke-width:1.8}
+.tool b .ik{width:34px;height:34px;stroke-width:1.5;color:#9fdcff}
+#toast .ik{color:#9fdcff}
+.hud-logo .ik{width:16px;height:16px}
+
+/* =====================================================================
+   KARAKTERLER (SVG portre animasyonları)
+   ===================================================================== */
+.kr{display:block;width:100%;height:100%;overflow:visible}
+.kr .kr-aura{animation:krAura 3s ease-in-out infinite;transform-origin:100px 105px}
+.kr .kr-bas{animation:krBas 4s ease-in-out infinite;transform-origin:100px 150px}
+.kr .kr-govde{animation:krNefes 4s ease-in-out infinite;transform-origin:100px 220px}
+.kr .kr-goz{filter:drop-shadow(0 0 4px var(--kc)) drop-shadow(0 0 10px var(--kc));animation:krGoz 5s infinite}
+.kr .kr-cekirdek{filter:drop-shadow(0 0 6px var(--kc));animation:krCekirdek 2s ease-in-out infinite}
+.kr .kr-atki{transform-origin:128px 150px;animation:krAtki 2.4s ease-in-out infinite}
+.kr .kr-agiz{transform-box:fill-box;transform-origin:center}
+@keyframes krAura{50%{transform:scale(1.08);opacity:.7}}
+@keyframes krBas{50%{transform:translateY(-2px) rotate(-.6deg)}}
+@keyframes krNefes{50%{transform:scaleY(1.012)}}
+@keyframes krGoz{0%,44%,48%,100%{opacity:1}46%{opacity:.15}}
+@keyframes krCekirdek{50%{opacity:.55}}
+@keyframes krAtki{0%,100%{transform:rotate(0) skewY(0)}50%{transform:rotate(-7deg) skewY(4deg)}}
+.konus .kr .kr-agiz{animation:krAgiz .16s ease-in-out infinite alternate}
+.konus .kr .kr-goz{animation:krGozKonus .3s ease-in-out infinite alternate}
+@keyframes krAgiz{to{transform:scaleY(3.2)}}
+@keyframes krGozKonus{to{filter:drop-shadow(0 0 8px var(--kc)) drop-shadow(0 0 18px var(--kc)) brightness(1.4)}}
+
+/* --- konuşma kutusu (görsel roman tarzı) --- */
+#dy{--kc:#3fe0ff;position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));width:min(calc(100% - 20px),540px);transform:translateX(-50%);
+  z-index:45;display:none;pointer-events:auto;cursor:pointer}
+#dy.alt{bottom:calc(14px + env(safe-area-inset-bottom))}
+#dy.acik,#dy.kapan{display:block}
+#dy.kapan{animation:dyGit .4s ease-in forwards}
+@keyframes dyGit{to{opacity:0;transform:translateX(-50%) translateY(30px)}}
+.dy-portre{position:absolute;left:-6px;bottom:8px;width:132px;height:146px;z-index:2;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+#dy.acik .dy-portre{animation:dyPortre .55s cubic-bezier(.2,1.3,.4,1) backwards}
+@keyframes dyPortre{0%{transform:translateX(-120%) skewX(-12deg);opacity:0;filter:brightness(3)}100%{}}
+.dy-portre::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.dy-kutu{position:relative;margin-left:0;padding:12px 14px 14px 128px;min-height:96px;
+  clip-path:polygon(0 14px,14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);
+  background:linear-gradient(100deg,color-mix(in srgb,var(--kc) 22%,rgba(6,12,30,.96)) 0%,rgba(5,10,26,.96) 45%),rgba(5,10,26,.96);
+  border-top:2px solid var(--kc);box-shadow:inset 0 0 30px color-mix(in srgb,var(--kc) 18%,transparent)}
+#dy.acik .dy-kutu{animation:dyKutu .45s cubic-bezier(.2,.9,.2,1) backwards}
+@keyframes dyKutu{0%{clip-path:polygon(0 50%,0 50%,100% 50%,100% 50%,100% 50%,100% 50%);opacity:0}100%{}}
+.dy-ad{display:flex;align-items:baseline;gap:8px;font-weight:700;font-size:19px;letter-spacing:3px;color:#fff;text-shadow:0 0 10px var(--kc)}
+.dy-ad span{font-size:10px;letter-spacing:2px;color:var(--kc);text-shadow:none}
+.dy-metin{margin-top:4px;font-size:16.5px;font-weight:600;line-height:1.3;color:#e8f1ff;min-height:2.6em}
+.dy-ok{position:absolute;right:16px;bottom:8px;font-size:11px;color:var(--kc);animation:dyOk .8s ease-in-out infinite}
+#dy.konus .dy-ok{opacity:0}
+@keyframes dyOk{50%{transform:translateY(3px);opacity:.4}}
+
+/* --- ana menü rehber kartı --- */
+.rehber{display:flex;align-items:stretch;gap:6px;padding:0 14px 0 0;min-height:150px;cursor:pointer;
+  background:
+    linear-gradient(90deg,transparent,color-mix(in srgb,var(--kc) 90%,#fff),transparent) top/100% 1px no-repeat,
+    radial-gradient(circle at 18% 60%,color-mix(in srgb,var(--kc) 30%,transparent),transparent 55%),
+    repeating-linear-gradient(115deg,color-mix(in srgb,var(--kc) 6%,transparent) 0 2px,transparent 2px 14px),
+    linear-gradient(180deg,rgba(10,22,50,.75),rgba(5,11,28,.9))}
+.rh-portre{flex:none;width:136px;margin-top:4px;align-self:flex-end;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--kc) 40%,transparent))}
+.rh-sag{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:12px 0}
+.rh-ad{font-weight:700;font-size:20px;letter-spacing:4px;color:#fff;text-shadow:0 0 10px var(--kc)}
+.rh-ad span{display:block;font-size:10px;letter-spacing:3px;color:var(--kc);text-shadow:none}
+.rh-balon{position:relative;margin-top:8px;padding:9px 11px;font-size:15px;font-weight:600;line-height:1.3;color:#e8f1ff;
+  background:rgba(4,9,24,.75);border:1px solid color-mix(in srgb,var(--kc) 55%,transparent);border-radius:2px 10px 10px 10px}
+.rh-balon::before{content:'';position:absolute;left:-8px;top:10px;border:8px solid transparent;border-right-color:color-mix(in srgb,var(--kc) 55%,transparent);border-left:0}
+.rh-ipucu{margin-top:8px;font-size:11px;letter-spacing:3px;color:var(--kc);font-weight:700;animation:dyOk 1.4s ease-in-out infinite}
+.rehber:active{transform:scale(.99)}
+.ob-rehber{width:150px;height:165px;margin:-4px auto 6px;filter:drop-shadow(0 0 16px rgba(63,224,255,.4))}
+
+/* --- açılış ekleri --- */
+.i-daire2{position:absolute;width:min(170vw,900px);aspect-ratio:1;color:var(--tc);opacity:0;animation:iDaire2 1.4s 1.3s ease-out forwards}
+.i-daire2 .mc-dis{animation-duration:40s;animation-direction:reverse}.i-daire2 .mc-yazi{animation-duration:30s}.i-daire2 .mc-ic{animation-duration:24s;animation-direction:reverse}
+@keyframes iDaire2{0%{opacity:0;transform:scale(2)}100%{opacity:.28;transform:none}}
+.i-slogan{margin-top:16px;font-size:13px;font-weight:700;letter-spacing:6px;color:#fff;text-shadow:0 0 10px var(--tc);opacity:0;animation:ustGel .8s 4.1s ease forwards}
+body.az-efekt .kr g,body.az-efekt .kr circle,body.az-efekt .kr path{animation:none!important}
+.ob-balon{margin:0 auto 14px;max-width:340px;padding:9px 12px;text-align:left;font-size:11px;letter-spacing:2px;color:#3fe0ff;
+  background:rgba(4,9,24,.8);border:1px solid rgba(63,224,255,.5);border-radius:10px;box-shadow:0 0 14px rgba(63,224,255,.25)}
+.ob-balon b{font-size:15px;letter-spacing:3px;color:#fff;text-shadow:0 0 8px #3fe0ff}
+.ob-yazi{margin-top:4px;font-size:16px;letter-spacing:0;color:#e8f1ff;font-weight:600;overflow:hidden;
+  clip-path:inset(0 100% 0 0);animation:obYaz 2.2s .4s steps(40,end) forwards}
+@keyframes obYaz{to{clip-path:inset(0 0 0 0)}}

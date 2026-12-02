@@ -319,6 +319,16 @@ window.FX = (() => {
     document.addEventListener('pointerup', e => { if (e.pointerType!=='mouse') egimBitir(e); }, {passive:true});
   }
 
+  // şimşek: ekran kenarından merkeze kırık ışık çizgisi
+  function simsek(x, cx, cy, renk){
+    const a = Math.random()*6.283, R = Math.hypot(W,H)/2, sx = cx+Math.cos(a)*R, sy = cy+Math.sin(a)*R;
+    const nx = -(cy-sy)/R, ny = (cx-sx)/R;
+    x.save(); x.strokeStyle = '#fff'; x.shadowColor = renk; x.shadowBlur = 16; x.lineWidth = 2.2; x.globalAlpha = .95; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(sx, sy);
+    for (let i=1;i<=12;i++) { const t = i/12, j = (1-t)*45*(Math.random()-.5)*2; x.lineTo(sx+(cx-sx)*t+nx*j, sy+(cy-sy)*t+ny*j); }
+    x.stroke(); x.restore();
+  }
+
   /* ---------- AÇILIŞ SİNEMATİĞİ ---------- */
   function intro(){
     if (azMi() || sessionStorage.getItem('intro-gecti')) { sonra(); return; }
@@ -330,7 +340,7 @@ window.FX = (() => {
     const el = document.createElement('div'); el.id = 'intro';
     el.style.setProperty('--tc', tc);
     el.innerHTML = `<canvas class="i-cv"></canvas><div class="i-izgara"></div><div class="i-cekirdek"></div>
-      <div class="i-daire">${daireSVG('rh-in')}</div><div class="i-flas"></div>
+      <div class="i-daire2">${daireSVG('rh-in2')}</div><div class="i-daire">${daireSVG('rh-in')}</div><div class="i-flas"></div>
       <div class="i-merkez">
         <div class="i-ust">◆ BİLDİRİM ◆</div>
         <div class="i-logo" data-t="SİSTEM">SİSTEM</div><div class="i-kesik"></div>
@@ -338,6 +348,7 @@ window.FX = (() => {
           <div class="i-satirlar">${satir.map((s,i)=>`<div style="--d:${i};--n:${[...s].length}">${esc(s)}</div>`).join('')}</div></div>
         ${yeni ? '' : `<div class="i-avci">${rankHTML(rank(S.lv))}<div style="text-align:left"><div class="i-ad">${esc(S.ad)}</div>
           <div class="i-lv">LV. ${S.lv} · ${SINIF[sinif()].ad.toUpperCase()}</div></div></div>`}
+        <div class="i-slogan">— UYANIŞ BAŞLIYOR —</div>
       </div>
       <div class="i-gec">ekrana dokun · geç</div>`;
     document.body.appendChild(el);
@@ -355,6 +366,7 @@ window.FX = (() => {
         for (let i=0;i<7;i++) { const a = Math.random()*6.283, R = Math.hypot(W,H)/2;
           P.push({x:cx+Math.cos(a)*R, y:cy+Math.sin(a)*R, ic:true}); }
         if (e > 250) hizCiz(x, W, H, cx, cy, 30, tc, Math.min(W,H)*.22*(1-e/1300)+20);
+        if (Math.random() < .28 + e/2600) simsek(x, cx, cy, tc);
       } else if (!patladi) {
         patladi = true; el.classList.add('patla'); halka = 1;
         for (let i=0;i<160;i++) { const a = Math.random()*6.283, v = 4+Math.random()*14; P.push({x:cx, y:cy, vx:Math.cos(a)*v, vy:Math.sin(a)*v, l:0}); }
