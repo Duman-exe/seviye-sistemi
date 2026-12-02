@@ -5,6 +5,7 @@
    ===================================================================== */
 window.FX = (() => {
   const az = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const azMi = () => az || (typeof S!=='undefined' && S && S.efekt==='az');
   const RANK_RENK = {E:'#9aa7bd', D:'#38e8a0', C:'#4aa8ff', B:'#a77bff', A:'#ffb340', S:'#ff3d5a'};
   let px = innerWidth/2, py = innerHeight/2;
   addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; }, true);
@@ -47,14 +48,14 @@ window.FX = (() => {
   const fp = [];
   let hedefVurus = null;
   function patlama(x, y, renkler, n=70, hiz=7){
-    if (az) return;
+    if (azMi()) return;
     for (let i=0;i<n;i++) {
       const a = Math.random()*6.283, v = hiz*(.25+Math.random()*.9);
       fp.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, l:0, m:30+Math.random()*35, c:renkler[i%renkler.length], b:.8+Math.random()*1.6, g:.05});
     }
   }
   function ucus(x, y, tx, ty, renk, n=16){
-    if (az) return;
+    if (azMi()) return;
     for (let i=0;i<n;i++) {
       const a = Math.random()*6.283, v = 3+Math.random()*4;
       fp.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, l:-i*1.5, m:140, c:renk, b:1.5+Math.random()*1.2, tx, ty});
@@ -68,7 +69,7 @@ window.FX = (() => {
     const dt = Math.min(3, (t-t0)/16.7 || 1); t0 = t;
     // arka plan
     bx.clearRect(0,0,W,H);
-    if (TOZ_N) {
+    if (TOZ_N && !azMi()) {
       spriteYap(temaRenk());
       bx.globalCompositeOperation = 'lighter';
       for (let i=0;i<toz.length;i++) {
@@ -113,17 +114,17 @@ window.FX = (() => {
     ust.appendChild(d); setTimeout(() => d.remove(), sure); return d;
   }
   function flas(renk='#fff', guc=.85){
-    if (az) return;
+    if (azMi()) return;
     const d = gecici('flas', 700); d.style.background = renk; d.style.setProperty('--g', guc);
   }
   function halkalar(renk, x=W/2, y=H/2, n=3){
-    if (az) return;
+    if (azMi()) return;
     for (let i=0;i<n;i++) setTimeout(() => {
       const d = gecici('sok', 1000); d.style.left = x+'px'; d.style.top = y+'px'; d.style.borderColor = renk; d.style.boxShadow = `0 0 24px ${renk}, inset 0 0 24px ${renk}`;
     }, i*140);
   }
   function sars(guc='sars'){
-    if (az) return;
+    if (azMi()) return;
     for (const el of [app, document.getElementById('pop')]) { el.classList.remove(guc); void el.offsetWidth; el.classList.add(guc); setTimeout(()=>el.classList.remove(guc), 600); }
   }
 
@@ -164,8 +165,8 @@ window.FX = (() => {
     if (typeof ses==='function') ses('tik');
     const r = s ? s.getBoundingClientRect() : {left:W/2, top:H/2, width:0, height:0};
     const x = r.left + r.width/2, y = r.top + r.height/2;
-    const sure = az ? 0 : 1000;
-    if (!az) { patlama(x, y, ['#ffd25a'], 30, 2); setTimeout(()=>patlama(x, y, ['#ffd25a','#fff'], 40, 4), 500); }
+    const sure = azMi() ? 0 : 1000;
+    if (!azMi()) { patlama(x, y, ['#ffd25a'], 30, 2); setTimeout(()=>patlama(x, y, ['#ffd25a','#fff'], 40, 4), 500); }
     setTimeout(() => {
       flas('#fff3c4', .95); patlama(W/2, H*.4, ['#ffd25a','#fff','#9fdcff'], 100, 10); halkalar('#ffd25a', W/2, H*.4, 3);
       sandikMesgul = false; sonuc();
@@ -175,6 +176,7 @@ window.FX = (() => {
   /* ---------- her render sonrası ---------- */
   let sonAnahtar = '';
   function sonra(){
+    document.body.classList.toggle('az-efekt', azMi());
     const k = (typeof ob!=='undefined' && ob) ? 'ob'+ob.adim : sekme+'/'+(arac||'');
     if (k !== sonAnahtar && !document.getElementById('intro')) {
       sonAnahtar = k;
@@ -209,7 +211,7 @@ window.FX = (() => {
 
   /* ---------- açılış sinematiği ---------- */
   function intro(){
-    if (az || sessionStorage.getItem('intro-gecti')) { sonra(); return; }
+    if (azMi() || sessionStorage.getItem('intro-gecti')) { sonra(); return; }
     try { sessionStorage.setItem('intro-gecti','1'); } catch(e) {}
     const yeni = !S;
     const satir = yeni

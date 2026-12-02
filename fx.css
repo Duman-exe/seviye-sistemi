@@ -241,3 +241,25 @@ body.glitch #app,body.glitch #pop>.win{animation:glitch .9s steps(2) both}
 @media (prefers-reduced-motion:reduce){.win::after,.bar>i::after,.btn::after{display:none}*{animation:none!important;transition:none!important}}
 .i-merkez::before{content:'';position:absolute;left:50%;top:50%;width:150%;height:170%;transform:translate(-50%,-50%);z-index:-1;
   background:radial-gradient(ellipse,rgba(3,5,12,.85) 30%,transparent 70%)}
+
+/* --- Az efekt modu --- */
+body.az-efekt .win::after,body.az-efekt .bar>i::after,body.az-efekt .btn::after,body.az-efekt .k-resim::before,body.az-efekt::after{display:none}
+body.az-efekt .in,body.az-efekt .opt.in{animation:none}
+body.az-efekt .kart{animation:none!important}
+
+/* --- Gün geri sayımı --- */
+.gun-sure{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:6px 10px;border:1px dashed #2b4a80;border-radius:4px;font-size:14px;color:var(--dim)}
+.gun-sure b{font-variant-numeric:tabular-nums;color:#fff;letter-spacing:1px;font-size:17px;text-shadow:0 0 8px var(--glow)}
+
+/* --- Günlük görev bildirimi --- */
+.gp-liste{margin:14px 0 10px;text-align:left}
+.gp-satir{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border-left:3px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,transparent),transparent);
+  border-radius:3px;animation:optIn .45s cubic-bezier(.2,.9,.2,1) backwards}
+.gp-satir:nth-child(1){animation-delay:.35s}.gp-satir:nth-child(2){animation-delay:.45s}.gp-satir:nth-child(3){animation-delay:.55s}.gp-satir:nth-child(4){animation-delay:.65s}
+.gp-satir:nth-child(5){animation-delay:.75s}.gp-satir:nth-child(6){animation-delay:.85s}.gp-satir:nth-child(7){animation-delay:.95s}.gp-satir:nth-child(n+8){animation-delay:1.05s}
+.gp-satir b{color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gp-ic{font-size:20px;width:26px;text-align:center}
+.gp-uyari{font-size:14px;color:var(--dim);margin:8px 0}
+.gp-uyari.hard{color:var(--bad);font-weight:700;animation:pulse 1.4s infinite}
+.gp-sure{margin:10px 0 14px;font-size:12px;letter-spacing:3px;color:var(--dim)}
+.gp-sure b{display:block;font-size:34px;letter-spacing:2px;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 12px var(--glow)}

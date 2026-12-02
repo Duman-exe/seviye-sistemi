@@ -302,7 +302,11 @@ function gunKontrol(){
 
 /* ---------- SES / UI YARDIMCI ---------- */
 let AC = null;
+const TITRE = {tik:8, odul:30, lv:[60,40,140], ceza:[220,90,220], sandik:[40,30,40,30,140], bitti:[80,60,80]};
+const gunKalan = () => { const s=new Date(), y=new Date(s.getFullYear(),s.getMonth(),s.getDate()+1), f=Math.max(0,Math.floor((y-s)/1000));
+  return [Math.floor(f/3600), Math.floor(f/60)%60, f%60].map(x=>String(x).padStart(2,'0')).join(':'); };
 function ses(tip){
+  if (S && S.titresim!==false && navigator.vibrate) try { navigator.vibrate(TITRE[tip]||10); } catch(e) {}
   if (!S || !S.ses) return;
   try {
     AC = AC || new (window.AudioContext||window.webkitAudioContext)();
@@ -351,6 +355,14 @@ function sira(){
   else if (q.tip==='ganimet') popAc(`<div class="win gold center"><div class="ttl" style="color:var(--gold)"><span class="bang">!</span>Görev Tamamlandı</div>
     <div>Bugünün tüm görevlerini bitirdin. Ödülün hazır.</div><div style="margin:18px 0"><span class="sandik" data-act="sandik">🎁</span></div>
     <button class="btn gold full" data-act="sandik">Sandığı Aç</button></div>`);
+  else if (q.tip==='gunluk') { const g=gun(), n=gunNo();
+    popAc(`<div class="win center gunluk-pop"><div class="ttl"><span class="bang">!</span>Günlük Görev Geldi</div>
+    <div class="dim tiny" style="letter-spacing:3px">GÜN ${n} · ${evre(Math.min(n,S.uzunluk)).toUpperCase()} EVRESİ</div>
+    <div class="gp-liste">${Object.keys(g.h).map(id=>{const q2=QL[id], h=g.h[id];
+      return `<div class="gp-satir" style="--c:${STAT[q2.kat].renk}"><span class="gp-ic">${q2.ic}</span><span class="sp">${esc(qAd(id,g))}</span><b>${q2.tip==='tik'?'✓':(q2.ondalik?h.toFixed(1):h)+' '+(q2.birim||'dk')}</b></div>`}).join('')}</div>
+    <div class="gp-uyari ${S.mod==='hard'?'hard':''}">${S.mod==='hard'?'⚠ UYARI: Görevlerin tamamı bitmezse ceza uygulanır.':'Seriyi korumak için en az yarısını tamamla.'}</div>
+    <div class="gp-sure">KALAN SÜRE <b id="gpSure">${gunKalan()}</b></div>
+    <button class="btn full" data-act="kapat">Kabul Et</button></div>`); }
   else if (q.tip==='dondu') popAc(`<div class="win center" style="--line:#6fd3ff"><div class="ttl" style="color:#6fd3ff">❄ Seri Korundu</div>
     <div>${q.n} günü kaçırdın ama seri dondurucu devreye girdi.</div><div class="dim small" style="margin:8px 0">Kalan dondurucu: ${S.dondurucu}</div>${onay()}</div>`);
   else if (q.tip==='ceza') popAc(`<div class="win red center"><div class="ttl" style="color:var(--bad)"><span class="bang">!</span>Uyarı</div>
@@ -410,6 +422,7 @@ setInterval(()=>{
   }
   if (R) { const k=R.bitis-Date.now(), el=document.getElementById('rSaat');
     if (k<=0) { R=null; ses('bitti'); toast('Dinlenme bitti, sıradaki set!'); render(); } else if (el) el.textContent=mmss(k); }
+  for (const id of ['gunSure','gpSure']) { const el=document.getElementById(id); if (el) el.textContent=gunKalan(); }
   if (KR) { const el=document.getElementById('kr-'+KR.id); if (el) el.textContent='⏹ '+Math.floor((Date.now()-KR.bas)/1000)+' sn'; }
 }, 250);
 
@@ -458,6 +471,7 @@ function ekranBugun(){
       <div style="font-size:26px;font-weight:700">GÜN ${n} <span class="dim" style="font-size:18px">/ ${S.uzunluk}</span></div></div>
       <div style="text-align:right"><div class="dim tiny" style="letter-spacing:2px">BUGÜN</div><div style="font-size:26px;font-weight:700;color:${bitti===ids.length?'var(--ok)':'#fff'}">${bitti}/${ids.length}</div></div></div>
     <div class="bar gold" style="margin-top:8px"><i style="width:${Math.min(100,n/S.uzunluk*100)}%"></i></div>
+    ${bitti<ids.length?`<div class="gun-sure"><span>⏳ Günün bitmesine</span><b id="gunSure">${gunKalan()}</b></div>`:''}
     ${T?`<div class="banner" data-act="aracAc" data-id="${T.tip}"><span>${T.tip==='odak'?'🎯 Odak':'🧘 Nefes'} sürüyor</span><span class="sp"></span><b id="tBanner">${mmss(kalan(T))}</b></div>`:''}
   </div>`;
   if (S.ceza) h += `<div class="win red"><div class="ttl" style="color:var(--bad)"><span class="bang">!</span>Ceza Görevi</div>
@@ -581,6 +595,8 @@ function ekranProfil(){
   <div class="win"><div class="ttl">İstatistik</div><div class="grid2 small">
     <div class="cell">🔥 Seri<br><b style="font-size:22px">${S.seri}</b></div><div class="cell">🏅 En iyi seri<br><b style="font-size:22px">${S.enIyiSeri}</b></div>
     <div class="cell">📅 Geçerli gün<br><b style="font-size:22px">${S.say.gun}</b></div><div class="cell">✅ Görev<br><b style="font-size:22px">${S.say.gorev}</b></div></div></div>
+  <div class="win center"><div class="ttl">Avcı Kartı</div><div class="sub">Profilini resim olarak kaydet ya da arkadaşlarına gönder.</div>
+    <button class="btn gold full" data-act="avciKarti">🪪 Avcı kartımı oluştur</button></div>
   <div class="win purple"><div class="ttl" style="color:var(--purple)">Başarımlar ${S.basarim.length}/${BASARIM.length}</div>
     <div class="ach">${BASARIM.map(b=>`<div class="${S.basarim.includes(b.id)?'':'lock'}" title="${esc(b.acik)}"><b>${b.ic}</b>${esc(b.ad)}</div>`).join('')}</div></div>
   <div class="win"><div class="ttl">Kart Koleksiyonu ${S.kartlar.length}/${KARTLAR.length}</div><div class="sub">Tüm görevleri bitirince açılan sandıklardan düşer.</div>
@@ -597,7 +613,12 @@ function ekranAyar(){
     <div class="seg"><button class="${S.mod==='normal'?'on':''}" data-act="mod" data-id="normal">Normal</button><button class="${S.mod==='hard'?'on':''}" data-act="mod" data-id="hard">💀 Hard</button></div>
     <div class="dim small" style="margin-top:6px">${S.mod==='hard'?'Hard: günün tüm görevleri şart. Kaçırırsan EXP kaybı + ceza görevi.':'Normal: görevlerin yarısı seriyi korur, ceza yok.'}</div>
     <label class="f">Ses</label>
-    <div class="seg"><button class="${S.ses?'on':''}" data-act="ses" data-id="1">Açık</button><button class="${S.ses?'':'on'}" data-act="ses" data-id="0">Kapalı</button></div></div>
+    <div class="seg"><button class="${S.ses?'on':''}" data-act="ses" data-id="1">Açık</button><button class="${S.ses?'':'on'}" data-act="ses" data-id="0">Kapalı</button></div>
+    <label class="f">Titreşim</label>
+    <div class="seg"><button class="${S.titresim!==false?'on':''}" data-act="titresim" data-id="1">Açık</button><button class="${S.titresim===false?'on':''}" data-act="titresim" data-id="0">Kapalı</button></div>
+    <label class="f">Efektler</label>
+    <div class="seg"><button class="${S.efekt!=='az'?'on':''}" data-act="efekt" data-id="tam">✨ Tam</button><button class="${S.efekt==='az'?'on':''}" data-act="efekt" data-id="az">Az (hızlı)</button></div>
+    <div class="dim small" style="margin-top:6px">Telefon kasıyorsa "Az" seç: parçacıklar ve açılış animasyonu kapanır.</div></div>
   <div class="win"><div class="ttl">Programını Düzenle</div><div class="sub">${S.gorevler.length} görev · değişiklik bugünden geçerli</div>
     ${S.gorevler.map(id=>{const q=QL[id];return `<div class="row" style="padding:6px 0;border-bottom:1px dashed #1d3768"><span>${q.ic}</span>
       <span class="sp">${esc(typeof q.ad==='function'?q.ad('…'):q.ad)}</span><span class="tag zor-${q.zor}">${ZOR_AD[q.zor]}</span><button class="mini" data-act="cikar" data-id="${id}">✕</button></div>`}).join('')}
@@ -691,6 +712,8 @@ document.getElementById('nav').onclick = e => {
 pop.onclick = e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   if (b.dataset.act==='kapat') { popKapat(); render(); }
+  if (b.dataset.act==='kartIndir') avciKartiIndir();
+  if (b.dataset.act==='kartPaylas') avciKartiPaylas();
   if (b.dataset.act==='sandik') { if (window.FX) FX.sandikAc(sandikSonuc); else sandikSonuc(); }
 };
 app.oninput = e => { if (e.target.id==='obAd') ob.c.ad = e.target.value; };
@@ -751,6 +774,9 @@ app.onclick = e => {
   /* ayarlar */
   else if (a==='mod') { S.mod=id; kaydet(); render(); toast(id==='hard'?'💀 Hard Mode aktif':'Normal mod'); }
   else if (a==='ses') { S.ses = id==='1'; kaydet(); render(); }
+  else if (a==='titresim') { S.titresim = id==='1'; kaydet(); render(); ses('odul'); }
+  else if (a==='efekt') { S.efekt = id; kaydet(); render(); toast(id==='az'?'Efektler azaltıldı':'✨ Tüm efektler açık'); }
+  else if (a==='avciKarti') avciKarti();
   else if (a==='cikar') { if (S.gorevler.length<=1) return toast('En az 1 görev kalmalı'); S.gorevler=S.gorevler.filter(x=>x!==id); programEsitle(g); gunDegerlendir(g); kaydet(); render(); }
   else if (a==='ekle') { if (S.gorevler.length>=12) return toast('En fazla 12 görev'); S.gorevler.push(id); programEsitle(g); gunDegerlendir(g); kaydet(); render(); toast('Görev eklendi'); }
   else if (a==='disari') { const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})), l=document.createElement('a');
@@ -759,7 +785,76 @@ app.onclick = e => {
   else if (a==='sifirla') { if (confirm('Tüm ilerleme silinecek. Emin misin?') && confirm('Gerçekten? Geri alınamaz.')) { localStorage.removeItem(KEY); S=null; ob=null; sekme='bugun'; render(); } }
 };
 
-function tazele(){ if (!S || ob) return; gunKontrol(); gun(); basarimKontrol(); kaydet(); render(); sira(); }
+function tazele(){
+  if (!S || ob) return;
+  gunKontrol(); gun(); basarimKontrol();
+  if (S.sonBildirim !== dk() && gunNo() <= S.uzunluk) { S.sonBildirim = dk(); kuyruk.push({tip:'gunluk'}); }
+  kaydet(); render(); sira();
+}
+
+/* ---------- AVCI KARTI (paylaşılabilir PNG) ---------- */
+function avciKarti(){
+  const W=1080, H=1350, c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d'), css=getComputedStyle(document.documentElement);
+  const renk = v => { const m=String(v).match(/var\((--[\w-]+)\)/); return m ? css.getPropertyValue(m[1]).trim() : v; };
+  const RK = {E:'#9aa7bd',D:'#38e8a0',C:'#4aa8ff',B:'#a77bff',A:'#ffb340',S:'#ff3d5a'}, r=rank(S.lv), rc=RK[r];
+  const F = (w,s) => `${w} ${s}px Rajdhani, "Segoe UI", sans-serif`;
+  // zemin
+  let g = x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0d1d40'); g.addColorStop(.55,'#060b1a'); g.addColorStop(1,'#03050c');
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(47,125,255,.08)'; x.lineWidth=1;
+  for (let i=0;i<=W;i+=54) { x.beginPath(); x.moveTo(i,0); x.lineTo(i,H); x.stroke(); }
+  for (let i=0;i<=H;i+=54) { x.beginPath(); x.moveTo(0,i); x.lineTo(W,i); x.stroke(); }
+  g = x.createRadialGradient(W/2,330,0,W/2,330,420); g.addColorStop(0,rc+'55'); g.addColorStop(1,'transparent'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  // çerçeve + köşe braketleri
+  x.strokeStyle='rgba(74,168,255,.5)'; x.lineWidth=2; x.strokeRect(40,40,W-80,H-80);
+  x.strokeStyle=rc; x.lineWidth=6; x.shadowColor=rc; x.shadowBlur=18;
+  for (const [cx,cy,dx,dy] of [[40,40,1,1],[W-40,40,-1,1],[40,H-40,1,-1],[W-40,H-40,-1,-1]]) { x.beginPath(); x.moveTo(cx+dx*70,cy); x.lineTo(cx,cy); x.lineTo(cx,cy+dy*70); x.stroke(); }
+  x.shadowBlur=0;
+  x.textAlign='center'; x.fillStyle='#7f93b8'; x.font=F(700,30); x.fillText('S İ S T E M   ·   A V C I   K A Y D I', W/2, 115);
+  // altıgen rütbe
+  const hex = (cx,cy,R) => { x.beginPath(); for (let i=0;i<6;i++){ const a=Math.PI/3*i-Math.PI/2; x[i?'lineTo':'moveTo'](cx+Math.cos(a)*R, cy+Math.sin(a)*R); } x.closePath(); };
+  x.save(); x.shadowColor=rc; x.shadowBlur=50; hex(W/2,330,150); x.fillStyle=rc; x.fill(); x.restore();
+  hex(W/2,330,138); g=x.createRadialGradient(W/2,280,10,W/2,330,150); g.addColorStop(0,rc+'88'); g.addColorStop(1,'#050a18'); x.fillStyle=g; x.fill();
+  x.setLineDash([6,10]); x.strokeStyle=rc+'aa'; x.lineWidth=2; x.beginPath(); x.arc(W/2,330,185,0,Math.PI*2); x.stroke(); x.setLineDash([]);
+  x.fillStyle='#fff'; x.shadowColor=rc; x.shadowBlur=30; x.font=F(700,170); x.textBaseline='middle'; x.fillText(r, W/2, 340); x.shadowBlur=0; x.textBaseline='alphabetic';
+  // isim, sınıf
+  const sn = SINIF[sinif()];
+  x.fillStyle='#fff'; x.font=F(700,84); x.fillText(S.ad, W/2, 610);
+  x.fillStyle='#c3a6ff'; x.font=F(700,38); x.fillText(`${sn.ic}  ${sn.ad.toUpperCase()}   ·   LV. ${S.lv}`, W/2, 668);
+  // exp barı
+  const bar = (bx,by,bw,bh,o,c1,c2) => { x.fillStyle='#0b1631'; x.fillRect(bx,by,bw,bh); const gg=x.createLinearGradient(bx,0,bx+bw,0); gg.addColorStop(0,c1); gg.addColorStop(1,c2||c1);
+    x.fillStyle=gg; x.shadowColor=c1; x.shadowBlur=14; x.fillRect(bx,by,bw*Math.max(0,Math.min(1,o)),bh); x.shadowBlur=0; x.strokeStyle='#1d3768'; x.lineWidth=2; x.strokeRect(bx,by,bw,bh); };
+  bar(160,700,W-320,18,S.exp/gerekli(S.lv),'#2f7dff','#7fd0ff');
+  x.fillStyle='#7f93b8'; x.font=F(600,28); x.fillText(`${S.exp} / ${gerekli(S.lv)} EXP  ·  Toplam ${S.toplamExp.toLocaleString('tr-TR')}`, W/2, 760);
+  // özellikler
+  const mx = Math.max(20, ...Object.keys(STAT).map(statDeger));
+  Object.entries(STAT).forEach(([k,s],i) => { const y=805+i*58, cc=renk(s.renk);
+    x.textAlign='left'; x.fillStyle='#dbe8ff'; x.font=F(700,32); x.fillText(s.ad, 150, y+22);
+    bar(400,y,450,22,statDeger(k)/mx,cc); x.textAlign='right'; x.fillStyle='#fff'; x.font=F(700,36); x.fillText(statDeger(k), 930, y+24); });
+  // alt kutular
+  const L = lig(S.sezon[ayKey()]||0);
+  const kutu = [['🔥 SERİ',S.seri],['🏅 EN İYİ',S.enIyiSeri],['📅 GÜN',`${Math.min(gunNo(),S.uzunluk)}/${S.uzunluk}`],['🃏 KART',`${S.kartlar.length}/${KARTLAR.length}`]];
+  x.textAlign='center';
+  kutu.forEach(([a,b],i) => { const bx=110+i*220, by=1140;
+    x.fillStyle='rgba(12,24,52,.8)'; x.fillRect(bx,by,200,110); x.strokeStyle='#23406f'; x.lineWidth=2; x.strokeRect(bx,by,200,110);
+    x.fillStyle='#7f93b8'; x.font=F(700,24); x.fillText(a, bx+100, by+40); x.fillStyle='#fff'; x.font=F(700,44); x.fillText(b, bx+100, by+90); });
+  x.fillStyle=L.renk; x.font=F(700,34); x.shadowColor=L.renk; x.shadowBlur=14; x.fillText(`🏆 ${L.etiket} Lig`, W/2, 1108); x.shadowBlur=0;
+  x.fillStyle='#3c5480'; x.font=F(600,24); x.fillText(kd(dk()).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}), W/2, H-60);
+  const url = c.toDataURL('image/png');
+  popAc(`<div class="win center" style="--line:${rc}"><div class="ttl">Avcı Kartı</div><img src="${url}" alt="Avcı kartı" style="width:100%;border-radius:6px;display:block">
+    <div class="grid2" style="margin-top:12px"><button class="btn gold" data-act="kartIndir">⇩ İndir</button><button class="btn" data-act="kartPaylas">↗ Paylaş</button></div>
+    <button class="btn ghost full" style="margin-top:8px" data-act="kapat">Kapat</button></div>`);
+  pop._kart = c; ses('odul');
+}
+function avciKartiIndir(){ const l=document.createElement('a'); l.href=pop._kart.toDataURL('image/png'); l.download=`avci-karti-${dk()}.png`; l.click(); }
+function avciKartiPaylas(){
+  pop._kart.toBlob(b => {
+    const f = new File([b], 'avci-karti.png', {type:'image/png'});
+    if (navigator.canShare && navigator.canShare({files:[f]})) navigator.share({files:[f], title:'Avcı Kartım'}).catch(()=>{});
+    else { avciKartiIndir(); toast('Paylaşım desteklenmiyor, resim indirildi'); }
+  }, 'image/png');
+}
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tazele(); });
 setInterval(() => { if (S && !ob && S.sonKontrol<dk()) tazele(); }, 60000);
 
